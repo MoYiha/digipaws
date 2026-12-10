@@ -60,11 +60,16 @@ class AppBlocker(private val launcherSuspender: LauncherSuspender? = null) : Bas
          * This broadcast should always be sent together with the following keys:
          * selected_time: Long -> Duration of cooldown in millis
          * result_id : String -> ID of the app group to be put into cooldown
+         * [EXTRA_COVERED_GROUPS] : Array<String> -> optional, other groups the same warning unlocks
          */
         const val INTENT_ACTION_REFRESH_APP_BLOCKER_COOLDOWN = "neth.iecal.curbox.refresh.appblocker.cooldown"
+        const val EXTRA_COVERED_GROUPS = "covered_groups"
         const val INTENT_ACTION_WARNING_SCREEN_VISIBILITY =
             "neth.iecal.curbox.appblocker.warning_screen_visibility"
         const val EXTRA_WARNING_SCREEN_VISIBLE = "warning_screen_visible"
+        private const val ACTION_REQUEST_PERMISSIONS = "android.content.pm.action.REQUEST_PERMISSIONS"
+        private const val BLOCK_COOLDOWN_MS = 1000
+        private const val BLOCK_RECHECK_MS = 1200L
         private const val TARGET_EVENTS_MASK = AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED or AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
     }
 
@@ -86,6 +91,12 @@ class AppBlocker(private val launcherSuspender: LauncherSuspender? = null) : Bas
 
     private val blockedAppsList = ConcurrentHashMap<String, MutableList<AppGroupEntry>>()
 
+    private data class UsageDeadline(val packageName: String, val endMs: Long)
+
+    // When the app in use gets blocked, as the remaining usage notification counts it down.
+    @Volatile
+    private var usageDeadline: UsageDeadline? = null
+
     // Their cooldown lasts until the user leaves the group's apps, not a real time limit.
     @Volatile
     private var onEachOpenGroupIds: Set<String> = emptySet()
@@ -99,6 +110,19 @@ class AppBlocker(private val launcherSuspender: LauncherSuspender? = null) : Bas
     private lateinit var service: BaseBlockingService
     private var settingsJob: kotlinx.coroutines.Job? = null
     private var isWarningScreenVisible = false
+
+    private data class ShownWarning(
+        val packageName: String,
+        val groupId: String,
+        val config: AppBlockerWarningScreenConfig,
+        val coveredGroupIds: List<String>
+    )
+
+    // The warning the user has not left yet. A blocked app can reopen itself on top of it, such as
+    // Discord asking for a permission while it starts, and that must not restart the wait.
+    private var shownWarning: ShownWarning? = null
+    private var hasWarningAppeared = false
+    private var permissionDialogPackage: String? = null
 
 
     // responsible to trigger a recheck for what app user is currently using even when no event is received. Used in putting the usage recheck logic into
@@ -124,8 +148,10 @@ class AppBlocker(private val launcherSuspender: LauncherSuspender? = null) : Bas
             (isWarningScreenVisible || event.className?.toString() == WarningActivity::class.java.name)
         ) {
             isWarningScreenVisible = true
+            if (event.className?.toString() == WarningActivity::class.java.name) hasWarningAppeared = true
             return
         }
+        forgetWarningIfUserLeft(packageName)
 
         if (lastPackage == packageName || ignoredApps.contains(packageName)) {
             return
@@ -137,6 +163,7 @@ class AppBlocker(private val launcherSuspender: LauncherSuspender? = null) : Bas
         clearFinishedOnEachOpenSessions(packageName)
 
         val now = System.currentTimeMillis()
+        usageDeadline = null
 
         blockedAppsList[packageName]?.let { entries ->
             for (entry in entries) {
@@ -157,7 +184,7 @@ class AppBlocker(private val launcherSuspender: LauncherSuspender? = null) : Bas
                 }
 
                 notificationManager.stopTimer()
-                showWarningScreen(packageName, entry.groupId, entry.warningConfig)
+                showGroupWarning(packageName, entry, now)
                 return
             }
 
@@ -199,7 +226,7 @@ class AppBlocker(private val launcherSuspender: LauncherSuspender? = null) : Bas
 
                 if (remainingUsage <= 0) {
                     notificationManager.stopTimer()
-                    showWarningScreen(packageName, entry.groupId, entry.warningConfig)
+                    showGroupWarning(packageName, entry, now)
                     return
                 }
                 if (remainingUsage < minRemaining) minRemaining = remainingUsage
@@ -210,6 +237,7 @@ class AppBlocker(private val launcherSuspender: LauncherSuspender? = null) : Bas
             }
 
             if (minRemaining != Long.MAX_VALUE) {
+                usageDeadline = UsageDeadline(packageName, now + minRemaining)
                 notificationManager.startTimer(
                     totalMillis = minRemaining,
                     timerId = packageName,
@@ -226,6 +254,16 @@ class AppBlocker(private val launcherSuspender: LauncherSuspender? = null) : Bas
         showNextCooldownNotification()
 
         lastPackage = packageName
+    }
+
+    /** The home screen also shows briefly before the warning appears, which is not leaving it. */
+    private fun forgetWarningIfUserLeft(packageName: String) {
+        val warning = shownWarning ?: return
+        if (!hasWarningAppeared || packageName == warning.packageName ||
+            packageName == permissionDialogPackage ||
+            packageName in ignoredApps || packageName in ghostApps
+        ) return
+        if (service.activeAppPackage() == packageName) shownWarning = null
     }
 
     /**
@@ -278,6 +316,8 @@ class AppBlocker(private val launcherSuspender: LauncherSuspender? = null) : Bas
 
         ignoredApps.add(getCurrentKeyboardPackageName(service)?:"com.google.android.inputmethod.latin")
         ignoredApps.add("com.google.android.apps.wellbeing")
+        permissionDialogPackage = Intent(ACTION_REQUEST_PERMISSIONS)
+            .resolveActivity(service.packageManager)?.packageName
 
         settingsJob?.cancel()
         settingsJob = CoroutineScope(Dispatchers.IO).launch {
@@ -358,8 +398,25 @@ class AppBlocker(private val launcherSuspender: LauncherSuspender? = null) : Bas
         }
 
         putCooldownTo(groupId, realTimeEndMillis)
-        showNextCooldownNotification()
         setUpForcedRefreshChecker("cooldown:$groupId", realTimeEndMillis, groupId)
+        intent.getStringArrayExtra(EXTRA_COVERED_GROUPS)?.forEach { coveredId ->
+            putCoveredCooldown(coveredId, groupId in onEachOpenGroupIds, durationMillis, currentTimeMillis)
+        }
+        showNextCooldownNotification()
+    }
+
+    private fun putCoveredCooldown(
+        groupId: String,
+        leaderIsOnOpen: Boolean,
+        unlockMillis: Long,
+        now: Long
+    ) {
+        val entry = blockedAppsList.values.asSequence().flatten()
+            .firstOrNull { it.groupId == groupId } ?: return
+        val end = now + AppGroupOverlap.coveredUnlockMs(entry.warningConfig, leaderIsOnOpen, unlockMillis)
+        if (end <= (cooldownGroupsList[groupId] ?: now)) return
+        putCooldownTo(groupId, end)
+        setUpForcedRefreshChecker("cooldown:$groupId", end, groupId)
     }
 
     private fun getUsageLimitForToday(config: AppUsageConfig): Long {
@@ -410,8 +467,11 @@ class AppBlocker(private val launcherSuspender: LauncherSuspender? = null) : Bas
      * True when the group blocks its apps right now: its schedule is on, it is not in cooldown,
      * and it either blocks on every open or its usage limit is used up.
      */
-    private suspend fun isEntryBlocked(entry: AppGroupEntry, now: Long): Boolean {
-        if (isGroupInCooldown(entry.groupId, now)) return false
+    private suspend fun isEntryBlocked(entry: AppGroupEntry, now: Long): Boolean =
+        !isGroupInCooldown(entry.groupId, now) && isEntryRestricting(entry, now)
+
+    /** Like [isEntryBlocked], but also true while the user has unlocked the group for a while. */
+    private suspend fun isEntryRestricting(entry: AppGroupEntry, now: Long): Boolean {
         val activeWindow = entry.config.schedule.activeWindow(now) ?: return false
         if (entry.warningConfig.isOnOpenConfig) return true
         val usage = GroupUsage.between(
@@ -435,7 +495,7 @@ class AppBlocker(private val launcherSuspender: LauncherSuspender? = null) : Bas
             runBlocking { isEntryBlocked(entry, now) }
         } ?: return false
         lastPackage = ""
-        showWarningScreen(packageName, entry.groupId, entry.warningConfig)
+        showGroupWarning(packageName, entry, now)
         return true
     }
 
@@ -480,6 +540,15 @@ class AppBlocker(private val launcherSuspender: LauncherSuspender? = null) : Bas
                 onApplied?.invoke()
             }
         }
+    }
+
+    /**
+     * Time [packageName] has left before a group blocks it, the same countdown the remaining
+     * usage notification shows. Null when no usage limit or unlock is running out for it.
+     */
+    fun remainingUsageMillis(packageName: String): Long? {
+        val deadline = usageDeadline?.takeIf { it.packageName == packageName } ?: return null
+        return (deadline.endMs - System.currentTimeMillis()).coerceAtLeast(0L)
     }
 
     private fun isGroupInCooldown(groupId: String, now: Long = System.currentTimeMillis()): Boolean {
@@ -544,8 +613,47 @@ class AppBlocker(private val launcherSuspender: LauncherSuspender? = null) : Bas
         handler.postDelayed(runnable, delayMillis)
     }
 
-    private fun showWarningScreen(packageName: String, groupId: String, warningConfig: AppBlockerWarningScreenConfig) {
-        if (service.isDelayOver(1000)) {
+    /**
+     * Shows one warning for every group that blocks [packageName] now. [blockedEntry] is the
+     * group already known to block it.
+     */
+    private fun showGroupWarning(packageName: String, blockedEntry: AppGroupEntry, now: Long) {
+        val restricting = runBlocking {
+            blockedAppsList[packageName].orEmpty()
+                .distinctBy { it.groupId }
+                .filter { it.groupId != blockedEntry.groupId && isEntryRestricting(it, now) }
+        }
+        val (unlocked, blocked) = restricting.partition { isGroupInCooldown(it.groupId, now) }
+        val leader = AppGroupOverlap.leader((blocked + blockedEntry).map { it.toOverlapGroup(now) })
+        // An unlock that ends before this one would interrupt it, so it is renewed along with it.
+        val endingSoon = unlocked.filter {
+            (cooldownGroupsList[it.groupId] ?: now) - now < leader.warning.timeInterval
+        }
+        val others = (blocked + blockedEntry + endingSoon)
+            .filter { it.groupId != leader.id }
+            .map { it.toOverlapGroup(now) }
+        val warning = AppGroupOverlap.combine(leader, others)
+        showWarningScreen(packageName, warning.groupId, warning.config, warning.coveredGroupIds)
+    }
+
+    private fun AppGroupEntry.toOverlapGroup(now: Long): AppGroupOverlap.Group {
+        val window = config.schedule.activeWindow(now)
+        return AppGroupOverlap.Group(
+            id = groupId,
+            warning = warningConfig,
+            windowMs = window?.let { it.endMs - it.startMs } ?: Long.MAX_VALUE
+        )
+    }
+
+    private fun showWarningScreen(
+        packageName: String,
+        groupId: String,
+        warningConfig: AppBlockerWarningScreenConfig,
+        coveredGroupIds: List<String>
+    ) {
+        // The app may come back during the cooldown and then send no more events.
+        setUpForcedRefreshChecker("blocked:$packageName", System.currentTimeMillis() + BLOCK_RECHECK_MS)
+        if (service.isDelayOver(BLOCK_COOLDOWN_MS)) {
 
             // Remember the warning that was shown so the cooldown intent can read its default duration
             appBlockerWarningScrnConfgs[groupId] = warningConfig
@@ -554,6 +662,7 @@ class AppBlocker(private val launcherSuspender: LauncherSuspender? = null) : Bas
 
             Log.d("AppBlocker", "Showing warning screen for $packageName")
             notificationManager.stopTimer()
+            usageDeadline = null
             service.pressHome()
             lastPackage = ""
 
@@ -570,13 +679,23 @@ class AppBlocker(private val launcherSuspender: LauncherSuspender? = null) : Bas
             if (warningConfig.isWarningDialogHidden) return
             isWarningScreenVisible = true
 
+            val warning = ShownWarning(packageName, groupId, warningConfig, coveredGroupIds)
+            val launchFlags = if (shownWarning == warning) {
+                Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            } else {
+                Intent.FLAG_ACTIVITY_CLEAR_TASK
+            }
+            shownWarning = warning
+            hasWarningAppeared = false
+
             handler.postDelayed({
                 val dialogIntent = Intent(service, WarningActivity::class.java).apply {
-                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK or
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or launchFlags or
                         Intent.FLAG_ACTIVITY_NO_ANIMATION
                     putExtra("mode", Constants.WARNING_SCREEN_MODE_APP_BLOCKER)
                     putExtra("result_id", groupId)
                     putExtra("launch_package", packageName)
+                    putExtra(EXTRA_COVERED_GROUPS, coveredGroupIds.toTypedArray())
                     putExtra(
                         "warning_config",
                         Gson().toJson(warningConfig)

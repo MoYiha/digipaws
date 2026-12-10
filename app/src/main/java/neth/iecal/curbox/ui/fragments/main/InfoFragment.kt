@@ -19,32 +19,43 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.chip.Chip
+import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.io.File
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import neth.iecal.curbox.BuildConfig
 import neth.iecal.curbox.R
+import neth.iecal.curbox.ads.Ads
+import neth.iecal.curbox.ads.Premium
 import neth.iecal.curbox.data.db.AppDatabase
+import neth.iecal.curbox.data.models.GatedSettingsField
 import neth.iecal.curbox.databinding.FragmentInfoBinding
+import neth.iecal.curbox.databinding.ItemThemeOptionBinding
 import neth.iecal.curbox.ui.activity.SelectAppsActivity
 import neth.iecal.curbox.ui.fragments.BackupViewModel
+import neth.iecal.curbox.ui.views.dots.DotMotion
+import neth.iecal.curbox.utils.AppThemes
 import neth.iecal.curbox.utils.CrashLogPreview
 import neth.iecal.curbox.utils.DataStoreManager
 import neth.iecal.curbox.utils.LanguageUtils
+import neth.iecal.curbox.utils.AntiUninstallBridge
 import neth.iecal.curbox.utils.PermissionUtils
 import rikka.shizuku.Shizuku
 import neth.iecal.curbox.utils.TimeTools
 import neth.iecal.curbox.utils.UsageArchive
+import neth.iecal.curbox.ui.openScreen
 import java.time.LocalDate
 
 class InfoFragment : Fragment() {
 
     companion object {
         private const val LAUNCHER_SUSPENSION_SHIZUKU_REQUEST = 2001
+        private const val THEME_RING_SETTLE_MS = 200L
     }
 
     private var _binding: FragmentInfoBinding? = null
@@ -52,6 +63,7 @@ class InfoFragment : Fragment() {
     private val dataStore by lazy { DataStoreManager(requireContext()) }
     private var renderingTrackingSettings = false
     private var renderingLauncherSuspension = false
+    private var artAnimationsChoice: Boolean? = null
 
     private val shizukuPermissionListener = Shizuku.OnRequestPermissionResultListener { requestCode, grantResult ->
         if (requestCode != LAUNCHER_SUSPENSION_SHIZUKU_REQUEST) return@OnRequestPermissionResultListener
@@ -94,13 +106,45 @@ class InfoFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         binding.textAppVersion.text = getString(R.string.app_version, BuildConfig.VERSION_NAME)
-        setupAccountSection()
         setupUsageTrackingSettings()
         setupLauncherSuspension()
+        setupThemePicker(restoring = savedInstanceState != null)
+        setupArtAnimations()
         setupGhostApps()
         setupClickListeners()
         setupBackup()
+        setupAdPrivacy()
+        setupRemoveAds()
         LanguageUtils.bindLanguageSelector(binding.languageSelector, binding.textCurrentLanguage)
+    }
+
+    // Where the law requires it, users must be able to change their ad consent at any time.
+    private fun setupAdPrivacy() {
+        binding.btnAdPrivacy.setOnClickListener { Ads.showPrivacyOptions(requireActivity()) }
+        viewLifecycleOwner.lifecycleScope.launch {
+            Ads.privacyOptionsRequired.collect { binding.btnAdPrivacy.isVisible = it }
+        }
+    }
+
+    private fun setupRemoveAds() {
+        if (!BuildConfig.SHOWS_ADS) return
+        binding.cardRemoveAds.isVisible = true
+        // Also restores a purchase made before a reinstall or on another phone.
+        Premium.refresh(requireContext())
+        binding.btnRemoveAds.setOnClickListener {
+            if (!Premium.buy(requireActivity())) {
+                Toast.makeText(requireContext(), R.string.remove_ads_unavailable, Toast.LENGTH_LONG).show()
+            }
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            combine(Premium.adFree, Premium.price) { adFree, price -> adFree to price }.collect { (adFree, price) ->
+                binding.textRemoveAdsTitle.setText(if (adFree) R.string.remove_ads_owned_title else R.string.remove_ads_title)
+                binding.textRemoveAdsPitch.setText(if (adFree) R.string.remove_ads_owned_pitch else R.string.remove_ads_pitch)
+                binding.btnRemoveAds.isVisible = !adFree
+                binding.btnRemoveAds.text =
+                    if (price != null) getString(R.string.remove_ads_button_price, price) else getString(R.string.remove_ads_button)
+            }
+        }
     }
 
     private fun setupBackup() {
@@ -151,15 +195,18 @@ class InfoFragment : Fragment() {
 
     private fun setupUsageTrackingSettings() {
         binding.switchAppUsageTracking.setOnCheckedChangeListener { _, checked ->
-            if (!renderingTrackingSettings) viewLifecycleOwner.lifecycleScope.launch {
-                dataStore.updateAppUsageTrackingEnabled(checked)
-            }
+            if (renderingTrackingSettings) return@setOnCheckedChangeListener
+            // These switches show what works right now, so they only move once the change is live.
+            binding.switchAppUsageTracking.isChecked = !checked
+            viewLifecycleOwner.lifecycleScope.launch { dataStore.updateAppUsageTrackingEnabled(checked) }
         }
         binding.switchWebsiteUsageTracking.setOnCheckedChangeListener { _, checked ->
-            if (!renderingTrackingSettings) viewLifecycleOwner.lifecycleScope.launch {
-                dataStore.updateWebsiteUsageTrackingEnabled(checked)
-            }
+            if (renderingTrackingSettings) return@setOnCheckedChangeListener
+            binding.switchWebsiteUsageTracking.isChecked = !checked
+            viewLifecycleOwner.lifecycleScope.launch { dataStore.updateWebsiteUsageTrackingEnabled(checked) }
         }
+        binding.waitingAppUsageTracking.bindTo(viewLifecycleOwner, GatedSettingsField.APP_USAGE_TRACKING)
+        binding.waitingWebsiteUsageTracking.bindTo(viewLifecycleOwner, GatedSettingsField.WEBSITE_USAGE_TRACKING)
         binding.btnClearUsageHistory.setOnClickListener { showClearUsageHistoryDialog() }
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -168,12 +215,19 @@ class InfoFragment : Fragment() {
                     binding.switchAppUsageTracking.isChecked = settings.isAppUsageTrackingEnabled
                     binding.switchWebsiteUsageTracking.isChecked = settings.isWebsiteUsageTrackingEnabled
                     renderingTrackingSettings = false
+                    binding.textUsageTrackingWarning.isVisible =
+                        !settings.isAppUsageTrackingEnabled || !settings.isWebsiteUsageTrackingEnabled
                 }
             }
         }
     }
 
     private fun setupLauncherSuspension() {
+        // The Play Store build pauses apps only through the Curbox Anti Uninstall app.
+        if (!BuildConfig.SUPPORTS_SHIZUKU_SUSPENSION && !AntiUninstallBridge.canPauseApps(requireContext())) {
+            binding.cardLauncherSuspension.isVisible = false
+            return
+        }
         Shizuku.addRequestPermissionResultListener(shizukuPermissionListener)
         binding.checkboxLauncherSuspension.setOnCheckedChangeListener { _, checked ->
             if (renderingLauncherSuspension) return@setOnCheckedChangeListener
@@ -181,6 +235,10 @@ class InfoFragment : Fragment() {
                 !checked -> viewLifecycleOwner.lifecycleScope.launch {
                     dataStore.updateLauncherSuspensionEnabled(false)
                 }
+                AntiUninstallBridge.canPauseApps(requireContext()) -> viewLifecycleOwner.lifecycleScope.launch {
+                    dataStore.updateLauncherSuspensionEnabled(true)
+                }
+                !BuildConfig.SUPPORTS_SHIZUKU_SUSPENSION -> renderLauncherSuspension(false)
                 !PermissionUtils.isShizukuAvailable() -> {
                     renderLauncherSuspension(false)
                     Toast.makeText(requireContext(), R.string.launcher_suspension_needs_shizuku, Toast.LENGTH_LONG).show()
@@ -209,9 +267,89 @@ class InfoFragment : Fragment() {
         renderingLauncherSuspension = true
         binding.checkboxLauncherSuspension.isChecked = enabled
         renderingLauncherSuspension = false
+        binding.textLauncherSuspensionWarning.setText(
+            if (AntiUninstallBridge.canPauseApps(requireContext())) {
+                R.string.launcher_suspension_warning_device_owner
+            } else {
+                R.string.launcher_suspension_warning
+            }
+        )
+    }
+
+    private fun setupThemePicker(restoring: Boolean) {
+        val picked = AppThemes.current(requireContext())
+        val options = AppThemes.available().map { theme ->
+            val item = ItemThemeOptionBinding.inflate(layoutInflater, binding.themeOptions, false)
+            val colors = AppThemes.wrap(requireContext(), theme)
+            item.swatch.setColors(
+                MaterialColors.getColor(colors, androidx.appcompat.R.attr.colorPrimary, 0),
+                MaterialColors.getColor(colors, com.google.android.material.R.attr.colorSecondaryContainer, 0),
+                MaterialColors.getColor(colors, com.google.android.material.R.attr.colorTertiaryContainer, 0)
+            )
+            item.swatch.setPicked(theme == picked, animate = false)
+            item.label.setText(theme.label)
+            item.root.contentDescription = getString(theme.label)
+            item.root.isSelected = theme == picked
+            binding.themeOptions.addView(item.root)
+            theme to item
+        }
+
+        for ((theme, item) in options) {
+            item.root.setOnClickListener {
+                if (theme == AppThemes.current(requireContext())) return@setOnClickListener
+                for ((other, otherItem) in options) {
+                    otherItem.swatch.setPicked(other == theme, animate = true)
+                    otherItem.root.isSelected = other == theme
+                }
+                AppThemes.choose(requireContext(), theme)
+                // Lets the ring settle before the screen is rebuilt in the new colors.
+                item.root.postDelayed({ activity?.recreate() }, THEME_RING_SETTLE_MS)
+            }
+        }
+
+        // A rebuilt screen keeps its own scroll. A fresh one shows the picked theme.
+        val pickedItem = options.firstOrNull { it.first == picked }?.second?.root
+        if (!restoring && pickedItem != null) {
+            binding.themeScroll.post {
+                binding.themeScroll.scrollTo(pickedItem.left - (binding.themeScroll.width - pickedItem.width) / 2, 0)
+            }
+        }
+    }
+
+    private fun setupArtAnimations() {
+        // A click listener, so filling in the box does not count as a choice.
+        binding.checkboxArtAnimationsOff.setOnClickListener {
+            val isOn = !binding.checkboxArtAnimationsOff.isChecked
+            viewLifecycleOwner.lifecycleScope.launch { dataStore.updateArtAnimationsChoice(isOn) }
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                dataStore.settings
+                    .map { it.artAnimationsChoice }
+                    .distinctUntilChanged()
+                    .collect { choice ->
+                        artAnimationsChoice = choice
+                        renderArtAnimations()
+                    }
+            }
+        }
+    }
+
+    private fun renderArtAnimations() {
+        val choice = artAnimationsChoice
+        val isTooSlow = DotMotion.isTooSlow(requireContext())
+        binding.checkboxArtAnimationsOff.isChecked = !(choice ?: !isTooSlow)
+        binding.textArtAnimationsSlow.isVisible = choice == null && isTooSlow
+    }
+
+    override fun onHiddenChanged(hidden: Boolean) {
+        super.onHiddenChanged(hidden)
+        // The art may have turned out too slow since this tab was last open.
+        if (!hidden && _binding != null) renderArtAnimations()
     }
 
     private fun setupGhostApps() {
+        binding.waitingGhostApps.bindTo(viewLifecycleOwner, GatedSettingsField.GHOST_APPS)
         binding.btnChooseGhostApps.setOnClickListener {
             val intent = Intent(requireContext(), SelectAppsActivity::class.java)
             intent.putStringArrayListExtra("PRE_SELECTED_APPS", ArrayList(ghostApps))
@@ -295,27 +433,24 @@ class InfoFragment : Fragment() {
         }
     }
 
-    // Sync removed; keep account section hidden.
-    private fun setupAccountSection() {
-        binding.cardAccount.visibility = View.GONE
-    }
-
     private fun setupClickListeners() {
         binding.btnDocs.setOnClickListener {
             openUrl("https://curbox.app/docs/")
         }
 
-        binding.btnSupport.setOnClickListener {
+        binding.btnFollowGithub.setOnClickListener {
             openUrl("https://github.com/nethical6")
         }
 
-        binding.cardContributors.setOnClickListener {
-            parentFragmentManager.beginTransaction()
-                .replace(R.id.fragment_holder, ContributorsFragment())
-                .addToBackStack(null)
-                .commit()
+        binding.btnFollowX.setOnClickListener {
+            openUrl("https://x.com/nethical6")
         }
 
+        binding.cardContributors.setOnClickListener {
+            parentFragmentManager.openScreen(ContributorsFragment())
+        }
+
+        binding.cardDonate.isVisible = BuildConfig.SUPPORTS_DONATIONS
         binding.btnDonate.setOnClickListener {
             neth.iecal.curbox.utils.DonationPrompt.recordDonateClick(requireContext())
             openUrl("https://curbox.app/donate")
@@ -326,7 +461,6 @@ class InfoFragment : Fragment() {
         }
 
         binding.cardDiscord.setOnClickListener {
-            // Replace with actual Discord invite link
             openUrl("https://discord.com/invite/Vs9mwUtuCN")
         }
 
@@ -350,7 +484,10 @@ class InfoFragment : Fragment() {
     private fun shareProject() {
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
-            putExtra(Intent.EXTRA_TEXT, getString(R.string.share_curbox_message))
+            putExtra(
+                Intent.EXTRA_TEXT,
+                getString(if (BuildConfig.SHOWS_ADS) R.string.share_curbox_message_ads else R.string.share_curbox_message)
+            )
         }
         startActivity(Intent.createChooser(intent, null))
     }

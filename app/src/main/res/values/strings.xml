@@ -4,7 +4,7 @@
     <string name="add">Add</string>
     <string name="save">Save</string>
     <string name="write_down_a_keyword">Write down a keyword</string>
-    <string name="app_icon">app_icon</string>
+    <string name="app_icon">App icon</string>
     <string name="accessibility_permission_app_blocker">
         This feature needs the Display over other apps permission to work. Please turn that on first, then turn this on. If something stops working, restart the app.\n\n
         Turning this on lets Curbox do these things for you:\n1. Block apps\n2. Block short form content\n3. Block websites and keywords\n4. Focus Mode\n5. Hide parts of an app\'s screen that distract you\n6. See how long you spend in each app\n7. Count how much short form content you scroll, and show the count in a floating overlay\n8. See which websites you visit and for how long\n\n
@@ -21,6 +21,11 @@
     <string name="warning_breathe_out">Breathe out</string>
     <string name="warning_seconds_short">%1$ds</string>
     <string name="warning_time_step_title">How many minutes do you need?</string>
+    <string name="warning_picker_minus" translatable="false">−</string>
+    <string name="warning_picker_add_minute">Add one minute</string>
+    <string name="warning_picker_remove_minute">Remove one minute</string>
+    <string name="warning_picker_hint">Hold + to add time. Each minute is heavier than the last.</string>
+    <string name="warning_picker_hint_heavy">You unlocked %1$d times in a row, so + is heavier now. Hold it to add time.</string>
     <string name="select_all">Select all</string>
     <string name="clear_all"> Clear all</string>
     <string name="focus_start">Curb Me</string>
@@ -79,6 +84,8 @@
         <item quantity="other">Pomodoro, %1$d rounds</item>
     </plurals>
     <string name="focus_card_brand" translatable="false">curbox.app</string>
+    <!-- Shown small in front of the logo and "curbox.app" at the bottom of shared cards. -->
+    <string name="card_brand_lead">tracked with</string>
     <string name="focus_card_theme_mono">Mono</string>
     <string name="focus_card_edit">Edit card</string>
     <string name="focus_card_rotate">Rotate video</string>
@@ -196,6 +203,8 @@
     <string name="follow_curbox">Follow Curbox</string>
     <string name="label_instagram">Instagram</string>
     <string name="label_github">GitHub</string>
+    <string name="label_x" translatable="false">X</string>
+    <string name="developer_follow_label">Follow \@nethical6 on</string>
     <string name="curbox_github_repo">curbox-android</string>
     <string name="curbox_also_on">Curbox Also On</string>
     <string name="label_browser_extension">Browser Extension</string>
@@ -207,51 +216,55 @@
     <string name="contributors_cloud_description">Names of the people who help build Curbox: %1$s</string>
     <string name="view_on_github">View on GitHub ↗</string>
     <string name="donate_title">Donate</string>
-    <string name="donate_pitch">I\'ve put 1500+ hours into Curbox, building it alongside school, exams and study, to save millions of minutes worldwide. Donate to help me keep it free and growing for everyone.</string>
-    <string name="btn_donate">Donate ❤</string>
-    <string name="cannot_donate_share">Cannot donate? Sharing the project is helpful too!</string>
-    <string name="donate_prompt_title">Can I ask you a favor?</string>
-    <string name="donate_prompt_value">You\'ve been with Curbox for a while now, and that means a lot to me.</string>
-    <string name="donate_prompt_footer">No pressure at all. Curbox stays free for you either way.</string>
-    <string name="donate_prompt_give">I\'ll chip in ❤</string>
-    <string name="donate_prompt_share">I\'ll share it instead</string>
+    <string name="donate_pitch">I\'ve spent over 1,500 hours building Curbox alongside school and exams. It\'s free, has no ads, and never sells your data. Donations help me keep working on it.</string>
+    <string name="btn_donate">Donate</string>
+    <string name="cannot_donate_share">Can\'t donate? Sharing Curbox helps too.</string>
+    <string name="donate_prompt_title">Support Curbox</string>
+    <string name="donate_prompt_value">You\'ve been using Curbox for a while now. I hope it\'s been helping.</string>
+    <string name="donate_prompt_footer">Curbox stays free whether you donate or not.</string>
+    <string name="donate_prompt_give">Donate</string>
+    <string name="donate_prompt_share">Share instead</string>
     <string name="donate_prompt_later">Maybe later</string>
-    <string name="donate_card_donate">Donate ❤</string>
+    <string name="donate_card_donate">Donate</string>
     <string name="donate_card_share">Share Curbox</string>
     <string name="donate_card_debug_next">Next card</string>
     <string-array name="donate_card_titles">
-        <item>No ads. No investors. Just you.</item>
-        <item>Curbox has a tiny wallet</item>
-        <item>This card is not a reel</item>
-        <item>Curbox costs you $0</item>
-        <item>Guess what keeps Curbox free?</item>
-        <item>A small confession</item>
-        <item>Time saved: lots. Money made: zero.</item>
-        <item>Curbox blocks reels, not bills</item>
+        <item>No ads, no data selling</item>
+        <item>Made by a student</item>
+        <item>Over 1,500 hours so far</item>
+        <item>Free for everyone</item>
+        <item>Has Curbox helped you?</item>
+        <item>Where updates come from</item>
     </string-array>
     <string-array name="donate_card_bodies">
-        <item>Curbox never shows ads or sells your data. Donations are the only thing keeping it alive. Like, the only thing.</item>
-        <item>It\'s empty. Very empty. You can hear an echo in there. A coffee sized donation helps a lot.</item>
-        <item>You can\'t scroll past it forever. Okay, you can. But a small donation keeps Curbox free for you and everyone else.</item>
-        <item>It has cost me 1500+ hours so far. Donations help me keep building it.</item>
-        <item>Not ads. Not your data. Not magic. Just donations from people like you.</item>
-        <item>I build Curbox between school and exams. A small donation means more time fixing bugs and less time crying about them.</item>
-        <item>Curbox gives you back hours every week and never asks for a thing. Well, except right now.</item>
-        <item>It can stop you from scrolling, but it can\'t pay for itself. A small donation keeps new features coming.</item>
+        <item>Curbox doesn\'t show ads or sell your data. It runs on donations from the people who use it.</item>
+        <item>I build Curbox alongside school and exams. Donations let me spend more time on it.</item>
+        <item>That\'s how long Curbox has taken to build. A small donation helps me keep going.</item>
+        <item>Anyone can use Curbox for free. If it helps you, a small donation helps keep it that way.</item>
+        <item>If it has saved you some time, think about a small donation. Even a few dollars helps.</item>
+        <item>Bug fixes and new features take time. Donations give me that time.</item>
     </string-array>
     <string-array name="share_card_titles">
-        <item>Know someone glued to their phone?</item>
-        <item>A free way to help</item>
-        <item>You are the billboard</item>
-        <item>Quitting is easier with a buddy</item>
+        <item>Know someone who\'d like Curbox?</item>
+        <item>Another way to help</item>
+        <item>Curbox grows by word of mouth</item>
+        <item>Easier with a friend</item>
     </string-array>
     <string-array name="share_card_bodies">
-        <item>Send them Curbox. It\'s free, and they might even thank you. Eventually.</item>
-        <item>Can\'t donate? No problem. Telling one friend about Curbox helps more than you think.</item>
-        <item>Curbox has no ads, so it only grows when people talk about it. Tell a friend?</item>
-        <item>Send Curbox to a friend and take back your time together. Loser buys snacks.</item>
+        <item>Send it to them. It\'s free, works offline, and has no ads.</item>
+        <item>Telling one friend about Curbox helps it grow, and it costs nothing.</item>
+        <item>There are no ads, so most people find Curbox because someone told them about it.</item>
+        <item>Cutting back on screen time is easier when a friend does it too. Send them Curbox.</item>
     </string-array>
-    <string name="share_curbox_message">I\'ve been using Curbox to take back control of my screen time. It\'s free, give it a try: https://curbox.app</string>
+    <!-- share_card_bodies without the promise of no ads, for the Play Store build. Keep the order of share_card_titles. -->
+    <string-array name="share_card_bodies_ads">
+        <item>Send it to them. It\'s free for everyone.</item>
+        <item>Telling one friend about Curbox helps it grow, and it costs nothing.</item>
+        <item>Most people find Curbox because someone told them about it.</item>
+        <item>Cutting back on screen time is easier when a friend does it too. Send them Curbox.</item>
+    </string-array>
+    <string name="share_curbox_message">I\'ve been using Curbox to cut down my screen time. It\'s free and has no ads: https://curbox.app</string>
+    <string name="share_curbox_message_ads">I\'ve been using Curbox to cut down my screen time. It\'s free: https://curbox.app</string>
     <string name="extension_promo_label">New</string>
     <string name="extension_promo_title">Curbox is on your computer too</string>
     <string name="extension_promo_body">The Curbox browser extension works in Chrome and Firefox. It shows how long you spend on each website, blocks the ones that distract you, and helps you focus.</string>
@@ -260,8 +273,25 @@
     <string name="extension_promo_share">Share link</string>
     <string name="extension_promo_later">Maybe later</string>
     <string name="extension_promo_share_message">Curbox browser extension for Chrome and Firefox: %1$s</string>
-    <string name="onboarding_extension_title">Scroll on your computer too?</string>
-    <string name="onboarding_extension_desc">Curbox also has a free browser extension for Chrome and Firefox. Tap to learn more.</string>
+    <string name="ad_label">Ad</string>
+    <string name="ad_privacy_choices">Ad privacy choices</string>
+    <string name="remove_ads_title">Remove ads</string>
+    <string name="remove_ads_pitch">Pay once and Curbox never shows ads again. It stays with your Google account, so a new phone has no ads either. Every feature stays free for everyone.</string>
+    <string name="remove_ads_button">Remove ads</string>
+    <string name="remove_ads_button_price">Remove ads for %1$s</string>
+    <string name="remove_ads_owned_title">Ads are off</string>
+    <string name="remove_ads_owned_pitch">Thank you for supporting Curbox! Ads stay off on every phone signed in to this Google account.</string>
+    <string name="remove_ads_unavailable">Google Play can\'t sell this right now. Check your internet and try again.</string>
+    <string name="remove_ads_pending">Your payment is still going through. Ads will go away once it\'s done.</string>
+    <string name="community_prompt_label">Stay in touch</string>
+    <string name="community_prompt_title">We can\'t send you alerts</string>
+    <string name="community_prompt_body">Curbox never connects to the internet. That keeps your data private, but it also means we can\'t warn you when something urgent happens, like a phone update that breaks blocking.</string>
+    <string name="community_prompt_body_ads">Curbox only goes online to show ads. It can\'t send you news, so we can\'t warn you when something urgent happens, like a phone update that breaks blocking.</string>
+    <string name="community_prompt_footer">Our community pages are the only way we can get urgent news to you. Join one you already use.</string>
+    <string name="community_prompt_discord">Join on Discord</string>
+    <string name="community_prompt_telegram">Join on Telegram</string>
+    <string name="community_prompt_reddit">Join on Reddit</string>
+    <string name="community_prompt_dismiss">No thanks</string>
     <string name="system_diagnostics">System Diagnostics</string>
     <string name="view_and_share_application_crash_logs">View and share application crash logs to help improve Curbox.</string>
     <string name="view_crash_logs">View Crash Logs</string>
@@ -396,31 +426,23 @@
     <string name="you_arent_lazy_and_your_willpower">You aren’t lazy, and your willpower isn\'t broken. You\'re just fighting algorithms built by thousands of psychologists to keep you scrolling.</string>
     <string name="lets_level_the_playing_field">Reduce the load on my willpower.</string>
     <string name="how_many_hours_a_day_do">How much do you scroll a day?</string>
-    <string name="sample_usage_4_hours">4 hrs</string>
-    <string name="over_a_year_that_is_60">That is 1 full week of your life staring at a screen per year.</string>
     <string name="i_want_my_time_back">I want my time back.</string>
-    <string name="what_are_you_making_room_for">What are you making room for?</string>
-    <string name="commit_to_these_goals">Commit to these goals.</string>
-    <string name="choose_your_first_target">Choose your first target.</string>
-    <string name="instagram">Instagram</string>
-    <string name="tiktok">TikTok</string>
-    <string name="youtube">YouTube</string>
-    <string name="reddit">Reddit</string>
-    <string name="other_select_later">Other (Select later)</string>
-    <string name="daily_limit">Daily Limit</string>
     <string name="limit_15_min">15 min</string>
     <string name="limit_30_min">30 min</string>
     <string name="limit_1_hour">1 hour</string>
     <string name="limit_2_hours">2 hours</string>
-    <string name="add_friction_to_this_app">Add friction to this app</string>
-    <string name="skip_choosing_a_target_app">I\'ll pick this later</string>
+    <string name="onboarding_year_caption">Each square is one week of your year</string>
+    <string name="onboarding_pause_title">Stop the scroll.</string>
+    <string name="onboarding_pause_hold">Press and hold</string>
+    <string name="onboarding_pause_hold_longer">Hold a little longer</string>
+    <string name="onboarding_pause_done_title">That is what Curbox does.</string>
+    <string name="onboarding_pause_done_body">It gives you a short pause when you open a distracting app. Then you choose what to do next.</string>
     <string name="give_us_the_keys">Give us the keys.</string>
     <string name="to_create_friction_and_give_you">To create friction and give you your time back, we need deep system access.</string>
     <string name="display_over_other_apps">Display over other apps</string>
     <string name="send_notifications">Send Notifications</string>
     <string name="app_blocker_accessibility">App Blocker (Accessibility)</string>
     <string name="restore_backup">Restore Backup</string>
-    <string name="enable_permissions">Enable Permissions</string>
     <string name="add_widget_to_homescreen">Add Widget to Homescreen</string>
     <string name="refresh_usage_stats">Refresh</string>
     <string name="export_data_as_csv">Export Data as CSV</string>
@@ -429,6 +451,13 @@
     <string name="reducers">Reducers</string>
     <string name="info">Info</string>
     <string name="app_version">Version %1$s</string>
+    <string name="info_section_blocking_tracking">Blocking and tracking</string>
+    <string name="info_section_look">Look and feel</string>
+    <string name="info_section_data">Your data</string>
+    <string name="info_section_about">About</string>
+    <string name="discord_row_hint">Chat with people who are cutting their screen time too</string>
+    <string name="docs_row_hint">Learn how each feature works</string>
+    <string name="browser_extension_row_hint">Curbox for Chrome and Firefox</string>
     <string name="settings">Settings</string>
     <string name="log_in">Log in</string>
     <string name="sync_across_devices">Sync across my devices</string>
@@ -454,11 +483,66 @@
     <string name="enable_mindful_messages">Enable Mindful Messages</string>
     <string name="target_apps">TARGET APPS</string>
     <string name="messages_label">MESSAGES</string>
-    <string name="messages_hint">Variables: {app_name}, {app_usage_today}, {app_usage_yesterday}, {app_opens_today}, {screentime_today}, {screentime_yesterday}, {mindful_apps_usage_today}, {live_session_duration}, {reel_count}. For a blocker group named Social, use {group_usage_today:Social} or {group_usage_yesterday:Social}.</string>
+    <string name="messages_hint">Variables: {app_name}, {app_usage_today}, {app_usage_yesterday}, {app_opens_today}, {screentime_today}, {screentime_yesterday}, {mindful_apps_usage_today}, {live_session_duration}, {reel_count}, {remaining_usage}, {reels_left}. {remaining_usage} shows the time left before the app gets blocked. {reels_left} shows how much you can still watch before short videos get blocked. For a blocker group named Social, use {group_usage_today:Social} or {group_usage_yesterday:Social}.</string>
 
 
 
     <string name="appearance">Appearance</string>
+    <string name="mindful_no_usage_limit">No limit</string>
+    <string name="mindful_switch">Show mindful messages</string>
+    <string name="mindful_intro">A small note shows on top of the apps you pick. It tells you how long you have been there, so you can stop and think.</string>
+    <string name="mindful_where_title">Show it on these apps</string>
+    <string name="mindful_message_title">Your message</string>
+    <string name="mindful_preview_caption">Preview. The numbers are only examples.</string>
+    <string name="mindful_message_placeholder">Type what you want to see. For example: Is this worth my time?</string>
+    <string name="mindful_add_info">Add live info</string>
+    <string name="mindful_add_info_hint">Live info, like your screen time, fills in by itself and stays up to date.</string>
+    <string name="mindful_look_title">Change how it looks</string>
+    <string name="mindful_text_size">Text size</string>
+    <string name="mindful_text_color">Text color</string>
+    <string name="mindful_text_strength">Text strength</string>
+    <string name="mindful_background_color">Background color</string>
+    <string name="mindful_background_strength">Background strength</string>
+    <string name="mindful_small">Small</string>
+    <string name="mindful_big">Big</string>
+    <string name="mindful_see_through">See through</string>
+    <string name="mindful_solid">Solid</string>
+    <string name="mindful_tap_to_change">Tap to change</string>
+    <string name="mindful_move_title">Where it shows on screen</string>
+    <string name="mindful_move_button">Move it</string>
+    <string name="mindful_sample_app_name">this app</string>
+    <string name="mindful_info_example">Like: %1$s</string>
+    <string name="mindful_info_section_app">About the app you are in</string>
+    <string name="mindful_info_section_phone">About your whole phone</string>
+    <string name="mindful_info_section_videos">Short videos</string>
+    <string name="mindful_info_section_groups">Your blocking groups</string>
+    <string name="mindful_info_app_name">App name</string>
+    <string name="mindful_info_app_today">Time in app today</string>
+    <string name="mindful_info_app_yesterday">Time in app yesterday</string>
+    <string name="mindful_info_app_opens">Times opened today</string>
+    <string name="mindful_info_this_visit">Time this visit</string>
+    <string name="mindful_info_time_left">Time left before block</string>
+    <string name="mindful_info_screen_today">Screen time today</string>
+    <string name="mindful_info_screen_yesterday">Screen time yesterday</string>
+    <string name="mindful_info_picked_apps_today">Time in all picked apps today</string>
+    <string name="mindful_info_videos_today">Short videos watched today</string>
+    <string name="mindful_info_videos_left">Short videos left</string>
+    <string name="mindful_info_group_today">Time in %1$s today</string>
+    <string name="mindful_info_group_yesterday">Time in %1$s yesterday</string>
+    <string name="mindful_pictures_title">Pictures</string>
+    <string name="mindful_pictures_hint">Add a photo that reminds you what matters, like your family or a goal. If you add a few, a different one shows each time.</string>
+    <string name="mindful_add_picture">Add picture</string>
+    <string name="mindful_remove_picture">Remove picture</string>
+    <string name="mindful_picture_removed">Picture removed</string>
+    <string name="mindful_picture_failed">Could not add that picture. Try another one.</string>
+    <string name="mindful_picture_size">Picture size</string>
+    <string name="mindful_picture_strength">Picture strength</string>
+    <string name="undo">Undo</string>
+    <plurals name="mindful_videos_left">
+        <item quantity="one">%d video</item>
+        <item quantity="other">%d videos</item>
+    </plurals>
+    <string name="mindful_time_or_videos_left">%1$s or %2$s</string>
     <string name="reel_counter_appearance">Counter display</string>
     <string name="reel_checkpoints">Show counter only at checkpoints</string>
     <string name="reel_checkpoints_hint">When off, the counter stays visible. When on, it appears after every set number of videos.</string>
@@ -491,7 +575,7 @@
     <string name="text_opacity_label">Text Opacity: 100%</string>
     <string name="text_opacity_value">Text Opacity: %d%%</string>
     <string name="position_label">Position</string>
-    <string name="position_hint">Drag the indicator to set where the overlay appears</string>
+    <string name="position_hint">Drag it to where you want it, then tap OK.</string>
 
     <!-- Extracted Strings -->
     <string name="blocking_service_channel_name">Blocking Service</string>
@@ -511,12 +595,11 @@
     <string name="nfc_focus_not_exitable">This focus session can\'t be ended early</string>
     <string name="nfc_tag_unrecognized">Unrecognized Curbox NFC tag</string>
 
-    <string name="onboarding_non_session_title">Non-session based installation detected</string>
-    <string name="onboarding_restricted_settings_desc">Android 13+ restricts Accessibility services for apps installed outside of app stores (like F-Droid or Play Store). To enable permissions, you\'ll need to manually allow \'Restricted settings\' for Curbox. Alternatively, install via the F-Droid app(not website) to avoid this.</string>
-    <string name="onboarding_show_tutorial">Show tutorial to enable permissions</string>
+    <string name="onboarding_non_session_title">Did Android say no?</string>
+    <string name="onboarding_restricted_settings_desc">You installed Curbox outside an app store, so Android may block a step. Open App info for Curbox, tap the three dots at the top, and allow restricted settings. Then try again.</string>
+    <string name="onboarding_show_tutorial">Show me how</string>
     <string name="onboarding_shizuku_grant">Grant all permissions with Shizuku</string>
     <string name="dnd_access_dialog_title">Do Not Disturb</string>
-    <string name="dnd_access_dialog_message">Curbox needs this to turn on Do Not Disturb for you, so it can mute calls and alerts while you focus. Without it, Curbox cannot silence distractions on its own.\n\n🔒 Curbox does not collect, send, or store any of your data on a server without your permission.\n\n🛡️ Curbox respects your peace: It uses this only to mute distractions when you ask it to.</string>
     <string name="dialog_add_websites">Websites</string>
     <string name="dialog_selected_count">Selected: %1$d</string>
     <string name="dialog_turn_on_dnd">Turn on do not disturb</string>
@@ -570,7 +653,6 @@
     <string name="label_reducer_analytics">Reducer Analytics</string>
     <string name="label_logged_intents_desc">Review your past unlock reasons</string>
     <string name="label_app_pause">App Pause</string>
-    <string name="label_rather_spend_time">I would rather spend this time ...</string>
     <string name="label_recommended">Recommended</string>
     <string name="crash_title">Oops! Curbox has crashed</string>
     <string name="crash_desc">Something went wrong. Please share these logs with the developer to help fix the issue.</string>
@@ -643,8 +725,6 @@
     <string name="node_picker_notif_text">Press to open picker</string>
     <string name="node_picker_stop">Stop</string>
     <string name="node_picker_started_hint">I am ready. Open the app you want to look at, then tap my notification to start picking.</string>
-    <string name="node_picker_need_accessibility">Please turn on my accessibility service first.</string>
-    <string name="node_picker_need_overlay">Please let me draw over other apps first.</string>
     <string name="node_picker_hint">Tap any element on screen to look at it</string>
     <string name="node_picker_copied">Copied to clipboard</string>
     <string name="node_picker_up">Up</string>
@@ -711,7 +791,6 @@
     <string name="service_protection_remove_device_admin">Turn off device admin</string>
     <string name="service_protection_remove_device_admin_warning">Curbox will no longer be a device owner or device admin. Your phone may be able to stop or remove Curbox more easily.</string>
     <string name="service_protection_remove">Turn off</string>
-    <string name="service_protection_admin_locked">Turn off tamper protection first.</string>
     <string name="service_protection_admin_removal_started">Turning off device admin</string>
     <string name="service_protection_admin_removal_failed">Could not turn off device admin. Please try again.</string>
     <string name="service_protection_cancel">Cancel</string>
@@ -723,88 +802,56 @@
 
     <!-- Tamper protection -->
     <string name="anti_uninstall_title">Tamper protection</string>
-    <string name="anti_uninstall_card_subtitle">Make it harder to remove Curbox</string>
-    <string name="anti_uninstall_subtitle">When this is on, Curbox cannot be uninstalled until you turn it off the way you chose. Think of it like a seatbelt for your willpower.</string>
-    <string name="anti_uninstall_limits_warning">This does not make it impossible to uninstall Curbox. It only makes uninstalling more difficult.</string>
-    <string name="anti_uninstall_disable_warning">Curbox keeps itself installed to protect your focus. Turn off tamper protection inside the app first.</string>
-    <string name="anti_uninstall_setup_again">Something went wrong. Please choose your unlock method again.</string>
-    <string name="anti_uninstall_admin_explanation">Curbox uses this to stop itself from being uninstalled while protection is on.</string>
-    <string name="anti_uninstall_admin_needed">This permission is required to keep Curbox installed.</string>
-    <string name="anti_uninstall_help_popup">When this is on, Curbox cannot be uninstalled and its services cannot be switched off until you turn it off using the method you picked: a password, a wait of a few days, or a one day cooldown you can stop anytime.</string>
+    <string name="tamper_card_subtitle">Make it harder to undo your rules</string>
+    <string name="tamper_subtitle">Make it harder to undo your rules in a weak moment.</string>
+    <string name="tamper_help_popup">Anti uninstall stops Curbox from being removed or switched off. The wait gives you time to think before a looser rule starts. You can use one or both.</string>
 
-    <string name="anti_uninstall_status_off_title">Protection is off</string>
-    <string name="anti_uninstall_status_off_body">Curbox can be uninstalled right now.</string>
-    <string name="anti_uninstall_status_on_title">Protection is on</string>
-    <string name="anti_uninstall_status_unlocking_title">Turning off soon</string>
-    <string name="anti_uninstall_status_unlocking_body">Protection turns off in %1$s.</string>
-
-    <string name="anti_uninstall_summary_password">Your password is required to turn off protection.</string>
-    <plurals name="anti_uninstall_summary_timed">
-        <item quantity="one">After you request it, protection turns off in %1$d day.</item>
-        <item quantity="other">After you request it, protection turns off in %1$d days.</item>
-    </plurals>
-    <string name="anti_uninstall_summary_cooldown">A one day wait is required to turn off protection. The request can be cancelled at any time.</string>
-
-    <string name="anti_uninstall_pick_mode">How should protection be turned off?</string>
-    <string name="anti_uninstall_mode_password_title">Password</string>
-    <string name="anti_uninstall_mode_password_desc">Turn off protection immediately with a password.</string>
-    <string name="anti_uninstall_mode_timed_title">Timed</string>
-    <string name="anti_uninstall_mode_timed_desc">Turn off on its own after a set number of days.</string>
-    <string name="anti_uninstall_mode_cooldown_title">One day wait</string>
-    <string name="anti_uninstall_mode_cooldown_desc">Request to turn off protection, then wait one day. The request can be cancelled at any time.</string>
-    <string name="anti_uninstall_days_hint">Days to wait</string>
-    <string name="anti_uninstall_days_error">Enter at least one day.</string>
-
-    <string name="anti_uninstall_turn_on">Turn on protection</string>
-    <string name="anti_uninstall_turn_off">Turn off protection</string>
-    <string name="anti_uninstall_keep_on">Keep protection on</string>
-    <string name="anti_uninstall_turned_on">Protection is on.</string>
-    <string name="anti_uninstall_start">Start</string>
+    <!-- Tamper protection: anti uninstall -->
+    <string name="tamper_anti_uninstall_title">Anti uninstall</string>
+    <string name="tamper_anti_uninstall_off">Stop Curbox from being removed or switched off.</string>
+    <string name="tamper_anti_uninstall_on">On. Curbox can\'t be removed or switched off.</string>
+    <string name="anti_uninstall_app_name">Curbox Anti Uninstall</string>
+    <string name="anti_uninstall_get_message">To stop Curbox from being removed or switched off, get the free Curbox Anti Uninstall app.\n\nOnce you lock it, Curbox can\'t be uninstalled, force stopped or turned off until you unlock it again.</string>
+    <!-- Play Store builds may not link to the app, so they say what to search for instead. -->
+    <string name="anti_uninstall_search_message">Anti uninstall is free, but it needs a few more steps to set up. To find them, search Google for \"%1$s\".\n\nOnce it is locked, Curbox can\'t be uninstalled, force stopped or turned off until you unlock it.</string>
+    <string name="anti_uninstall_search_query">how to set up Curbox anti uninstall</string>
+    <string name="anti_uninstall_set_up_message">Open Curbox Anti Uninstall to set it up and lock it.</string>
+    <string name="anti_uninstall_unlock_message">Curbox Anti Uninstall is keeping Curbox on your phone. To turn it off, open it and unlock it.</string>
+    <string name="anti_uninstall_download">Download</string>
+    <string name="anti_uninstall_open">Open</string>
+    <string name="anti_uninstall_cannot_open">No app on this phone can open it.</string>
     <string name="anti_uninstall_cancel">Cancel</string>
-    <string name="anti_uninstall_save">Save</string>
-
-    <string name="anti_uninstall_set_password_title">Set a password</string>
-    <string name="anti_uninstall_enter_password_title">Enter your password</string>
-    <string name="anti_uninstall_password_hint">Password</string>
-    <string name="anti_uninstall_password_confirm_hint">Type it again</string>
-    <string name="anti_uninstall_password_too_short">Pick a password with at least four letters.</string>
-    <string name="anti_uninstall_password_mismatch">The two passwords do not match.</string>
-    <string name="anti_uninstall_wrong_password">That password is wrong.</string>
-
-    <plurals name="anti_uninstall_timed_confirm">
-        <item quantity="one">Protection will turn off on its own in %1$d day. Once the wait starts, it cannot be stopped.</item>
-        <item quantity="other">Protection will turn off on its own in %1$d days. Once the wait starts, it cannot be stopped.</item>
-    </plurals>
-    <string name="anti_uninstall_cooldown_confirm">Protection will turn off in one day. You can stop the wait anytime before then.</string>
-
     <string name="anti_uninstall_remaining">%1$dh %2$dm %3$ds</string>
     <string name="anti_uninstall_remaining_with_days">%1$dd %2$dh %3$dm %4$ds</string>
 
-    <!-- Settings change delay -->
-    <string name="change_delay_title">Settings change delay</string>
-    <string name="change_delay_card_subtitle">Weaker settings wait before they apply</string>
-    <string name="change_delay_subtitle">This helps prevent impulsive changes that weaken your rules. Stricter changes apply immediately. Weaker changes wait for the timer and can be cancelled before they apply.</string>
-    <string name="change_delay_master_title">Turn on change delay</string>
-    <string name="change_delay_master_desc">Turning this off or picking a shorter wait also has to wait out the full delay.</string>
-    <string name="change_delay_tamper_lock_title">Also require tamper protection off</string>
-    <string name="change_delay_tamper_lock_desc">Weaker changes stay pending while tamper protection is on, even after the timer ends. Turn off tamper protection to apply them.</string>
-    <string name="change_delay_duration_header">How long do weaker changes wait?</string>
-    <string name="change_delay_none">None</string>
+    <!-- Tamper protection: when looser rules start -->
+    <string name="tamper_loosen_title">When should a looser rule start?</string>
+    <string name="tamper_loosen_now">Right away</string>
+    <string name="tamper_loosen_unlock">After I unlock</string>
+    <string name="tamper_loosen_result_unlock">Looser rules start after you unlock anti uninstall. Stricter rules start right away. You also need to unlock to change this.</string>
+    <string name="tamper_unlock_needs_lock">To make looser rules wait until you unlock, lock anti uninstall first.</string>
+    <string name="tamper_loosen_desc">Like giving Instagram more time, or turning a block off.</string>
+    <string name="tamper_loosen_result_wait">Looser rules start after %1$s. Stricter rules start right away. Picking a shorter wait later takes %1$s too.</string>
+    <string name="tamper_unsaved">Not saved yet. Nothing changes until you save.</string>
+    <string name="tamper_unsaved_title">Save your choice?</string>
+    <string name="tamper_unsaved_message">You picked \"%1$s\" but did not save it.</string>
+    <string name="tamper_unsaved_leave">Leave without saving</string>
     <string name="change_delay_10m">10 minutes</string>
     <string name="change_delay_1h">1 hour</string>
     <string name="change_delay_4h">4 hours</string>
     <string name="change_delay_12h">12 hours</string>
     <string name="change_delay_1d">1 day</string>
     <string name="change_delay_2d">2 days</string>
-    <string name="change_delay_pending_header">Changes waiting to apply</string>
-    <string name="change_delay_pending_empty">Nothing is waiting right now.</string>
-    <string name="change_delay_applies_in">Starts working in %1$s</string>
-    <string name="change_delay_blocked_by_tamper">Waiting for tamper protection to turn off</string>
-    <string name="change_delay_deferred_toast">Saved for later. This change starts working in %1$s. You can cancel it under Settings change delay.</string>
-    <string name="change_delay_tamper_gated_toast">Saved for later. This change will not apply until tamper protection is off.</string>
-    <string name="change_delay_cancelled_toast">The waiting change was cancelled. Nothing changed.</string>
-    <string name="change_delay_pending_note">If you make a stricter change to the same tool while a change is waiting, the waiting change is removed.</string>
     <string name="change_delay_help_popup">When enabled, changes that weaken a rule wait before they apply. This gives you time to reconsider them.</string>
+
+    <!-- Tamper protection: waiting changes -->
+    <string name="change_delay_pending_header">Changes waiting to apply</string>
+    <string name="change_delay_applies_in">Starts working in %1$s</string>
+    <string name="change_delay_held_by_lock">Waiting for you to unlock anti uninstall</string>
+    <string name="change_delay_lock_gated_toast">Saved. This change happens after you unlock anti uninstall.</string>
+    <string name="change_delay_deferred_toast">Saved. This change happens in %1$s.</string>
+    <string name="change_delay_restarted_toast">Saved. All waiting changes here now happen in %1$s.</string>
+    <string name="change_delay_cancelled_toast">The waiting change was cancelled. Nothing changed.</string>
     <string name="change_delay_field_app_groups">Apps and websites</string>
     <string name="change_delay_field_auto_dnd">Auto DND</string>
     <string name="change_delay_field_reel_blocker">Reel blocker</string>
@@ -813,16 +860,51 @@
     <string name="change_delay_field_grayscale">Grayscale</string>
     <string name="change_delay_field_mindful_messages">Mindful messages</string>
     <string name="change_delay_field_ui_hider">UI hider</string>
-    <string name="change_delay_field_change_delay">Settings change delay</string>
-    <string name="change_delay_review_title">Hold on</string>
-    <string name="change_delay_review_message">This change weakens the %1$s rules, so it will not apply immediately. It applies in %2$s. The current rules stay active until then.</string>
-    <string name="change_delay_review_message_no_timer">This change weakens the %1$s rules, so it will not apply immediately. The current rules stay active until the change is allowed.</string>
-    <string name="change_delay_review_tamper_note">It will not apply until tamper protection is off.</string>
-    <string name="change_delay_review_kept_timer_note">A change for this tool was already waiting. This edit only adds to it, so it joins that change and keeps its timer.</string>
-    <string name="change_delay_review_replaced_note">A change for this tool was already waiting. This new one takes its place and the timer starts over.</string>
-    <string name="change_delay_review_keep">Keep it waiting</string>
-    <string name="change_delay_review_undo">Undo this change</string>
-    <string name="change_delay_dropped_toast">The stricter change is active. The pending change for %1$s was removed.</string>
+    <string name="change_delay_field_change_delay">Tamper protection</string>
+    <string name="waiting_turn_off">Still on. Turns off in %1$s.</string>
+    <string name="waiting_delete">Still on. Gets deleted in %1$s.</string>
+    <string name="waiting_edit">Your edits start in %1$s.</string>
+    <string name="waiting_turn_off_lock">Still on. Turns off after you unlock anti uninstall.</string>
+    <string name="waiting_delete_lock">Still on. Gets deleted after you unlock anti uninstall.</string>
+    <string name="waiting_edit_lock">Your edits start after you unlock anti uninstall.</string>
+    <string name="waiting_keep_on">Keep on</string>
+    <string name="waiting_keep">Keep it</string>
+    <string name="waiting_undo">Undo</string>
+
+    <!-- What a waiting change will do, like "Usage limit: 30m → 1h" -->
+    <string name="waiting_value_change">%1$s: %2$s → %3$s</string>
+    <string name="waiting_label_on_days">%1$s on %2$s</string>
+    <string name="waiting_script_line">%1$s: %2$s</string>
+    <string name="waiting_effect_turn_off">Turns off</string>
+    <string name="waiting_effect_turn_on">Turns on</string>
+    <string name="waiting_effect_delete">Gets deleted</string>
+    <string name="waiting_small_details">Some small details change</string>
+    <string name="waiting_apps_removed">Apps removed: %1$s</string>
+    <string name="waiting_apps_added">Apps added: %1$s</string>
+    <string name="waiting_websites_removed">Websites removed: %1$s</string>
+    <string name="waiting_websites_added">Websites added: %1$s</string>
+    <string name="waiting_exceptions_removed">Exceptions removed: %1$s</string>
+    <string name="waiting_exceptions_added">Exceptions added: %1$s</string>
+    <string name="waiting_times_removed">Delivery times removed: %1$s</string>
+    <string name="waiting_times_added">Delivery times added: %1$s</string>
+    <string name="waiting_scripts_added">Scripts added: %1$s</string>
+    <string name="waiting_script_edited">Script edited</string>
+    <string name="waiting_and_more">%1$s and %2$d more</string>
+    <string name="waiting_auto_add">Add newly installed apps</string>
+    <string name="waiting_way_in">Getting back in</string>
+    <string name="waiting_friend_changed">Another friend gives the unlock phrases</string>
+    <string name="waiting_warning_screen">Warning screen edited</string>
+    <string name="waiting_unlock_limit">%1$d every %2$s</string>
+    <string name="waiting_looser_rules">Looser rules start</string>
+    <string name="waiting_after_time">After %1$s</string>
+    <string name="waiting_seconds">%1$d sec</string>
+    <string name="waiting_time_range">%1$s to %2$s</string>
+    <string name="waiting_blocked">Blocked</string>
+    <string name="waiting_no_limit">No limit</string>
+    <string name="waiting_no_hours">No hours</string>
+    <string name="waiting_on">On</string>
+    <string name="waiting_off">Off</string>
+
     <string name="temporary_disable_title">Temporarily disable %1$s</string>
     <string name="temporary_disable_5m">5 minutes</string>
     <string name="temporary_disable_15m">15 minutes</string>
@@ -851,7 +933,7 @@
     <string name="selected_count">Selected: %1$d</string>
     <string name="select_apps_count">Select Apps (%1$d)</string>
     <string name="select_apps_count_plus_new">Select Apps (%1$d + new installs)</string>
-    <string name="auto_add_new_apps">Auto Add apps new apps</string>
+    <string name="auto_add_new_apps">Add new apps automatically</string>
     <string name="group_details_apps">%1$d Apps • %2$s</string>
     <string name="group_details_keywords_only">%1$d Keywords</string>
     <string name="group_details_apps_only">%1$d Apps</string>
@@ -879,7 +961,6 @@
     <string name="crash_logs_read_error">Could not read crash logs.</string>
 
     <!-- Onboarding permissions -->
-    <string name="onboarding_app_limit_group_name">%1$s Limits</string>
     <string name="onboarding_perm_overlay_title">Screen Overlay</string>
     <string name="onboarding_perm_overlay_rationale">Curbox needs this to show a calm pause screen on top of distracting apps when you open them. Without it, Curbox cannot place anything over those apps to help you stop and think.</string>
     <string name="onboarding_perm_overlay_opensource">🛡️ Open Source: Think of Curbox like a restaurant with an open kitchen. The whole codebase is public, so anyone can check that Curbox is not doing anything sneaky. There are no closed doors here.</string>
@@ -887,15 +968,94 @@
     <string name="onboarding_perm_notif_rationale">Curbox needs this to stay running in the background so your blocks keep working, and to gently remind you of your goals. Without it, Android can stop Curbox and your blocks may fail.</string>
     <string name="onboarding_perm_notif_opensource">🛡️ Not a Data Broker: Many apps hide their code because they make money by harvesting your data. Curbox keeps all its code public, so you can check yourself that nothing is quietly sending your information away.</string>
     <string name="onboarding_perm_accessibility_title">App Blocker (Accessibility API)</string>
-    <string name="onboarding_perm_accessibility_rationale">Curbox needs this to notice when you open a blocked app and show the blocker screen. It also uses it to count your screen time and how many reels you scroll. Without it, Curbox cannot work at all.</string>
+    <string name="onboarding_perm_accessibility_rationale">Curbox needs this to notice when you open a blocked app and show the blocker screen. It also uses it to count your screen time and how many reels you scroll. In your browser, it reads the address of the website you are on, so it can block sites and show how long you spend on each one. Without it, Curbox cannot work at all.</string>
     <string name="onboarding_perm_accessibility_opensource">🛡️ Transparency for Deep Access: This is a powerful permission, which is why being open source matters so much. You do not have to take Curbox at its word. The global community has reviewed its public code and confirmed it only blocks apps and tracks usage.</string>
+    <!-- Steps that show how to turn a permission on. The names match the phone's own settings. -->
+    <string name="guide_step">%1$d. %2$s</string>
+    <string name="guide_screen_accessibility">Accessibility</string>
+    <string name="guide_screen_app_info">App info</string>
+    <string name="guide_downloaded_apps">Downloaded apps</string>
+    <string name="guide_downloaded_services">Downloaded services</string>
+    <string name="guide_installed_apps">Installed apps</string>
+    <string name="guide_installed_services">Installed services</string>
+    <string name="guide_use_service">Use %1$s</string>
+    <string name="guide_allow_overlay">Allow display over other apps</string>
+    <string name="guide_allow">Allow</string>
+    <string name="guide_allow_restricted">Allow restricted settings</string>
+    <string name="guide_tap">Tap %1$s</string>
+    <string name="guide_tap_in_section">Under %1$s, tap %2$s</string>
+    <string name="guide_scroll_and_tap">Scroll down and tap %1$s</string>
+    <string name="guide_find_in_list">Find %1$s in the list and tap it</string>
+    <string name="guide_turn_on_switch">Turn on the switch</string>
+    <string name="guide_wait_and_tap">If you see a timer, wait for it to end. Then tap %1$s</string>
+    <string name="guide_tap_three_dots">Tap the three dots at the top</string>
+    <string name="guide_comes_back">Curbox opens again by itself once this is on.</string>
+    <string name="guide_restricted_why">You installed Curbox outside an app store, so Android may block the accessibility step. You can allow it in App info.</string>
+    <string name="guide_restricted_try_first">No three dots? Try to turn on accessibility for Curbox first. Android shows them only after it has said no once.</string>
+    <string name="guide_open_app_info">Open App info</string>
+    <string name="guide_find_video">Find a video</string>
+    <string name="guide_while_using">While using the app</string>
+    <string name="guide_only_while_using">Allow only while using the app</string>
+    <string name="guide_permissions">Permissions</string>
+    <string name="guide_all_notifications">All %1$s notifications</string>
+    <string name="guide_allow_dnd">Allow Do Not Disturb</string>
+    <string name="guide_screen_notification_access">Notification access</string>
+    <string name="guide_allow_notification_access">Allow notification access</string>
+    <string name="guide_screen_usage">Usage access</string>
+    <string name="guide_allow_usage">Permit usage access</string>
+    <string name="guide_screen_battery">Battery usage</string>
+    <string name="guide_background_usage">Allow background usage</string>
+    <string name="guide_unrestricted">Unrestricted</string>
+    <string name="guide_do_not_optimize">Don\'t optimize</string>
+    <string name="guide_activate_admin">Activate this device admin app</string>
+    <string name="guide_start_now">Start now</string>
+    <string name="guide_entire_screen">Entire screen</string>
+    <string name="guide_share_screen">Share screen</string>
+    <string name="guide_start">Start</string>
+    <string name="guide_single_app">A single app</string>
+    <string name="guide_share_one_app">Share one app</string>
+    <string name="guide_share_entire_screen">Share entire screen</string>
+    <string name="guide_open_choices">Tap %1$s to see the choices</string>
+    <string name="guide_pick">Pick %1$s</string>
+
+    <!-- Shown before Curbox asks for access. Says why it is needed and what happens to the data. -->
+    <string name="disclosure_blocked">%1$s\n\nYou said no to this before, so Android will not ask again. You can still turn it on in settings.</string>
+    <string name="disclosure_dnd_reason">Curbox needs this to turn on Do Not Disturb for you, so it can mute calls and alerts while you focus. Without it, Curbox cannot silence distractions on its own.</string>
+    <string name="disclosure_dnd_privacy">🔒 Curbox uses this only to turn Do Not Disturb on and off when you ask it to.</string>
+    <string name="disclosure_notification_access_reason">Curbox needs notification access to hold your notifications until the times you pick. This lets Curbox see notifications from all your apps as they come in.</string>
+    <string name="disclosure_notification_access_privacy">🔒 Curbox does not save what your notifications say or send them anywhere. Your phone holds them and gives them back.</string>
+    <string name="disclosure_usage_import_reason">Curbox needs usage access to read your past screen time from your phone. It reads which apps you opened and for how long, then adds that to your stats.</string>
+    <string name="disclosure_usage_missed_reason">Curbox needs usage access to fill in the screen time it missed while it was off. It reads which apps you opened and for how long, then adds that to your stats.</string>
+    <string name="disclosure_usage_privacy">🔒 Your screen time is saved on your phone. Curbox does not send it anywhere without your permission.</string>
+    <string name="disclosure_battery_title">Run in the background</string>
+    <string name="disclosure_battery_reason">Phones stop apps in the background to save battery. If Curbox is stopped, your blocks stop too. This asks your phone to leave Curbox running.</string>
+    <string name="disclosure_battery_privacy">🔋 Curbox may use a little more battery. This does not give Curbox any of your data.</string>
+    <string name="disclosure_admin_title">Device admin</string>
+    <string name="disclosure_admin_reason">Curbox needs to be a device admin app to stop itself from being uninstalled while it is locked. Once you unlock Curbox, you can uninstall it again.</string>
+    <string name="disclosure_admin_privacy">🔒 Curbox asks for no other admin powers. It cannot erase your phone, change your screen lock, or read your data with this.</string>
+    <string name="disclosure_camera_title">Camera</string>
+    <string name="disclosure_camera_timelapse_reason">Curbox needs the camera to record your focus timelapse. It takes a photo every few seconds while you focus, even when the screen is off, and turns them into a short video.</string>
+    <string name="disclosure_camera_timelapse_privacy">🔒 The photos stay on your phone unless you share the video. You see a notification the whole time the camera is in use, and you can turn it off from there.</string>
+    <string name="disclosure_camera_photo_reason">Curbox needs the camera so you can take a photo for your focus card. It opens your camera app, and you choose when to take the photo.</string>
+    <string name="disclosure_camera_photo_privacy">🔒 The photo stays on your phone unless you share the card.</string>
+    <string name="disclosure_camera_scan_reason">Curbox needs the camera to scan your code. It is used only while the scanner is open.</string>
+    <string name="disclosure_camera_scan_privacy">🔒 What the camera sees stays on your phone.</string>
+    <string name="disclosure_screen_title">Screen recording</string>
+    <string name="disclosure_screen_reason">Curbox needs to record your screen to make a screen timelapse. It saves a small picture of your screen every few seconds while you focus. This can include messages, names, and anything else you open.</string>
+    <string name="disclosure_screen_privacy">🔒 The pictures stay on your phone unless you share the video. Curbox does not record sound. You can stop at any time from the notification. Android asks you again for each new recording.</string>
+    <string name="disclosure_storage_title">Storage</string>
+    <string name="disclosure_storage_reason">Curbox needs storage access to save this card to your gallery.</string>
+    <string name="disclosure_storage_privacy">🔒 Curbox uses this only to save your cards. It does not look through your files.</string>
+    <string name="onboarding_permission_on">On</string>
+    <string name="onboarding_permission_off">Off</string>
+    <string name="onboarding_restore_backup">Have a backup? You can only restore it now.</string>
     <string name="onboarding_read_documentation">Read Documentation</string>
     <string name="onboarding_privacy_note">"\n\n🔒 Curbox does not collect, send, or store any of your data on a server without your permission. Everything stays on your phone.\n\n"</string>
+    <string name="onboarding_privacy_note_ads">"\n\n🔒 Your screen time, your apps, and what Curbox sees on your screen stay on your phone. Curbox never sends them anywhere. The ads come from Google, which gets basic details like your phone\'s ad ID to pick them.\n\n"</string>
     <string name="onboarding_granting_permissions">Granting Permissions…</string>
     <string name="onboarding_permissions_granted">Permissions Granted!</string>
     <string name="onboarding_error_tap_retry">Error, Tap to Retry</string>
     <string name="onboarding_curb_me">Curb me!</string>
-    <string name="onboarding_need_more_permissions">I still need more permissions</string>
     <string name="screen_time_hours">%1$d hrs</string>
     <string name="screen_time_reality">That is %1$d full weeks of your life staring at a screen per year.</string>
 
@@ -992,7 +1152,7 @@
     <string name="warning_scan_nfc_tag">Scan NFC Tag</string>
     <string name="warning_lost_unlock_method">I lost my unlock key</string>
     <string name="warning_lost_unlock_method_title">Lost your unlock key?</string>
-    <string name="warning_lost_unlock_method_message">Use this only if you lost your QR code, your NFC tag, or the app you unlock with. You will wait 5 minutes. Then you can turn this off without it.</string>
+    <string name="warning_lost_unlock_method_message">Use this only if you lost your QR code, your NFC tag, or the app you unlock with, or if you cannot reach your friend. You will wait 5 minutes. Then you can turn this off without it.</string>
     <string name="warning_lost_unlock_method_confirm">Start waiting</string>
     <string name="warning_lost_unlock_method_wait">You can go on in %1$d:%2$02d</string>
     <string name="warning_math_progress">%1$d of %2$d solved</string>
@@ -1113,6 +1273,7 @@
     <string name="usage_short_form_videos_scrolled">Short form videos scrolled • %1$d</string>
     <string name="usage_short_form_video_duration">Duration • %1$s</string>
     <string name="usage_short_form_video_average_attention">Average attention span • %1$s</string>
+    <string name="usage_see_more_websites">See more websites…</string>
     <string name="usage_widget_pin_title">Select Widget to Pin</string>
     <string name="usage_ignore_title">Add to ignored packages?</string>
     <string name="usage_ignore_message">This action will cause the tracker to not display any stats from this app.</string>
@@ -1159,37 +1320,57 @@
     <string name="ghost_apps_tip_title">About ghost apps</string>
     <string name="ghost_apps_tip_message">Some apps pop up for a split second, like a chat bubble or a quick system check. We call these ghost apps.\n\nWhen one pops up, Curbox may think you left your app. Grayscale may flicker, or an app may ask you to unlock it again.\n\nCurbox learns which apps are ghosts as you use it. The first few times, you may still see a flicker or an extra unlock. After that, Curbox spots the ghost app and ignores it. The more you use this feature, the better it gets.\n\nYou can see or change the list on the Info page.</string>
     <string name="never_show_again">Never show again</string>
-    <string name="usage_tracking_disabled_warning">Warning: Usage Based blocking options will not work for a tracking type while it is turned off.</string>
+    <string name="usage_tracking_disabled_warning">Time limits stop working for apps or websites while their tracking is off.</string>
     <string name="launcher_suspension_title">Launcher suspension mode</string>
-    <string name="launcher_suspension_description">Blocked apps turn gray on your home screen, and your phone will not open them, even when Curbox is closed. This works for focus mode and the app blocker. It needs Shizuku.</string>
-    <string name="launcher_suspension_checkbox">Pause blocked apps with Shizuku</string>
+    <string name="launcher_suspension_description">Blocked apps turn gray on your home screen, and your phone will not open them, even when Curbox is closed. This works for focus mode and the app blocker. It needs Shizuku or the Curbox Anti Uninstall app.</string>
+    <string name="launcher_suspension_checkbox">Pause blocked apps</string>
     <string name="launcher_suspension_warning">Paused apps unpause on their own when you uninstall Curbox or restart your phone, even if Shizuku has stopped.</string>
-    <string name="launcher_suspension_needs_shizuku">Start Shizuku first, then try again.</string>
+    <string name="launcher_suspension_warning_device_owner">Curbox Anti Uninstall keeps apps paused, even after you restart your phone. They unpause when you uninstall Curbox.</string>
+    <string name="launcher_suspension_needs_shizuku">Start Shizuku or set up the Curbox Anti Uninstall app first, then try again.</string>
     <string name="launcher_suspension_dialog_message">Curbox is blocking %1$s right now.</string>
 
     <!-- Units -->
     <string name="unit_minutes">Minutes</string>
     <string name="unit_hours">Hours</string>
     <string name="unit_days">Days</string>
-    <string name="more_from_nethical">More from Nethical</string>
-    <string name="langowage_name">Langowage</string>
-    <string name="langowage_description">Learn Japanese in 60 second matches against other players</string>
+    <string name="usage_footer_donate">Curbox is free and has no ads. Donations keep it going.</string>
     <string name="backup_settings_title">Back up settings</string>
-    <string name="backup_settings_description">Save your settings, rules, and usage history to a file. You can restore settings only during setup. Usage history is saved as tables you can open in a spreadsheet app.</string>
+    <string name="backup_settings_description">Save your settings, rules, and usage history to a file. You can restore a backup only during setup. Usage history is saved as tables you can also open in a spreadsheet app.</string>
     <string name="backup_save">Save backup</string>
     <string name="backup_choices_title">What should we save?</string>
     <string name="backup_choice_settings">Settings and rules</string>
     <string name="backup_choice_usage_history">All usage history</string>
     <string name="backup_saved">Backup saved.</string>
     <string name="backup_save_failed">Could not save the backup. Please choose a file and try again.</string>
-    <string name="backup_restore_title">Have a backup?</string>
-    <string name="backup_restore_intro">Restore your settings and rules before you finish setup. You cannot restore later.</string>
-    <string name="backup_restore_confirmation">This will replace your settings and rules. Usage history is not included. You will need to turn on uninstall protection again.</string>
-    <string name="backup_restored">Settings and rules restored.</string>
-    <string name="backup_restore_failed">Could not restore this file. Choose a valid Curbox settings backup and try again.</string>
+    <string name="backup_restore_confirmation">The settings and rules in the backup will replace yours. Usage history in the backup will be added back. You will need to turn on uninstall protection again.</string>
+    <string name="backup_restored">Backup restored.</string>
+    <string name="backup_restore_failed">Could not restore this file. Choose a Curbox backup and try again.</string>
     <string name="onboarding_finish_failed">Could not finish setup. Please try again.</string>
     <string name="usage_select_background_art">Select background art</string>
     <string name="usage_background_art_random">Random</string>
+    <string name="theme_title">Theme</string>
+    <string name="theme_description">Pick the colors you like.</string>
+    <string name="theme_wallpaper">Wallpaper</string>
+    <string name="theme_paper">Paper</string>
+    <string name="theme_ink">Ink</string>
+    <string name="theme_sage">Sage</string>
+    <string name="theme_sky">Sky</string>
+    <string name="theme_lavender">Lavender</string>
+    <string name="theme_blush">Blush</string>
+    <string name="theme_clay">Clay</string>
+    <string name="art_animations_title">Art animations</string>
+    <string name="art_animations_description">The art behind your usage stats moves and reacts to your touch. Turn this off if Curbox feels slow or you want to save battery. You will still see the art.</string>
+    <string name="art_animations_checkbox">Turn off art animations</string>
+    <string name="art_animations_slow">Curbox turned these off because they were too much for your phone. Uncheck the box to use them anyway.</string>
+    <string name="usage_art_god">God</string>
+    <string name="usage_art_black_hole">Black hole</string>
+    <string name="usage_art_galaxy">Galaxy</string>
+    <string name="usage_art_saturn">Saturn</string>
+    <string name="usage_art_flower">Flower</string>
+    <string name="usage_art_lilies">Lilies</string>
+    <string name="usage_art_lotus">Lotus</string>
+    <string name="usage_art_tulips">Tulips</string>
+    <string name="usage_art_jellyfish">Jellyfish</string>
     <string name="usage_import_wellbeing_title">Bring in your past screen time</string>
     <string name="usage_import_wellbeing_beta">Beta</string>
     <string name="usage_import_wellbeing_body">Copy your last few days of app use from Digital Wellbeing. Your charts fill in, and Curbox can suggest rules that fit you.</string>
@@ -1198,15 +1379,12 @@
     <string name="usage_import_wellbeing_button">Import</string>
     <string name="usage_import_wellbeing_importing">Importing…</string>
     <string name="usage_import_wellbeing_access_title">Allow usage access</string>
-    <string name="usage_import_wellbeing_access_message">To read your past screen time, Curbox needs usage access. On the next screen, find Curbox and turn it on. Then come back here and the import will start.</string>
-    <string name="usage_import_wellbeing_open_settings">Open settings</string>
     <string name="usage_import_wellbeing_nothing">No past screen time was found to import.</string>
     <string name="usage_import_wellbeing_failed">Could not import past screen time. Please try again.</string>
     <string name="usage_missed_import_title">Fill in missed screen time</string>
     <string name="usage_missed_import_message">Curbox was turned off for about %1$s, so it could not count your screen time then. Your phone kept its own record of that time. Do you want to add it to your stats?</string>
     <string name="usage_missed_import_yes">Yes</string>
     <string name="usage_missed_import_no">No</string>
-    <string name="usage_missed_import_access_message">To read your missed screen time, Curbox needs usage access. On the next screen, find Curbox and turn it on. Then come back here and it will be added.</string>
     <string name="usage_missed_import_done">Missed screen time was added to your stats.</string>
     <string name="usage_missed_import_nothing">No screen time was found for the time Curbox was off.</string>
     <string name="usage_missed_import_failed">Could not add missed screen time. Please try again.</string>
@@ -1216,6 +1394,28 @@
     </plurals>
     <string name="warning_option_external">Finish a goal in another app</string>
     <string name="warning_option_external_desc">Another app checks your goal first, like a run or a study session.</string>
+    <string name="warning_option_friend">Ask a friend</string>
+    <string name="warning_option_friend_desc">Your friend sends you a phrase of 4 words. They choose how much time you get.</string>
+    <string name="warning_friend_setup_title">Your friend</string>
+    <string name="warning_friend_setup_desc">Send your friend the link. They pick a secret there and send you a setup code. Paste the code below.</string>
+    <string name="warning_friend_send_link">Send link to friend</string>
+    <string name="warning_friend_setup_code">Setup code</string>
+    <string name="warning_friend_setup_invalid">This is not a full setup code. Copy all of it and try again.</string>
+    <string name="warning_friend_invite_message">Can you help me use my phone less? Open this page, pick a secret only you know, and send me the setup code. %1$s</string>
+    <string name="warning_friend_phrase_hint">Unlock phrase</string>
+    <string name="warning_friend_phrase_help">Type the 4 words from your friend.</string>
+    <string name="warning_friend_ask">Ask my friend</string>
+    <string name="warning_friend_check">Check phrase</string>
+    <string name="warning_friend_accepted">Your friend gave you %1$s.</string>
+    <string name="warning_friend_accepted_until_leaving">Your friend gave you %1$s. It ends sooner if you leave the app.</string>
+    <string name="warning_friend_wrong">This phrase is not right. Check the words.</string>
+    <string name="warning_friend_expired">This phrase is too old. Ask for a new one.</string>
+    <string name="warning_friend_used">You already used this phrase. Ask for a new one.</string>
+    <string name="warning_friend_ask_message">Can you let me use %1$s? You can make an unlock phrase here: %2$s</string>
+    <string name="warning_friend_ask_turn_off_message">Can you let me turn off a block in Curbox? Pick \"Turn the block off\" here: %1$s</string>
+    <string name="warning_friend_not_for_turning_off">This phrase opens the app for a while. Ask for one that turns the block off.</string>
+    <string name="warning_friend_only_for_turning_off">This phrase is for turning the block off. Ask for one that gives you time.</string>
+    <string name="warning_friend_blocked_app">a blocked app</string>
     <string name="warning_external_condition">Goal to finish</string>
     <string name="warning_external_help">Connect a supported app with the Curbox API. That app checks your goal, like reaching a place. Then you get the time below.</string>
     <string name="warning_external_select">Choose a requirement. Connect a supported app if this list is empty.</string>
@@ -1426,7 +1626,6 @@
     <string name="scheduled_notifications_allowed_apps">APPS THAT CAN ALWAYS NOTIFY</string>
     <string name="scheduled_notifications_note">Calls, alarms, and ongoing notifications like music or maps always come through. A notification may make a short sound before Curbox holds it. If you turn this off, notifications that are already held still come back at the next delivery time.</string>
     <string name="scheduled_notifications_access_title">Allow notification access</string>
-    <string name="scheduled_notifications_access_message">Curbox needs notification access to hold your notifications until the times you pick. Curbox does not read, save, or send them anywhere.</string>
     <string name="scheduled_notifications_access_missing">Notification access is off, so nothing is being held.</string>
     <string name="scheduled_notifications_allow_access">Allow access</string>
     <string name="scheduled_notifications_ping_title">Your notifications are here</string>
@@ -1456,6 +1655,10 @@
     <string name="ui_hider_service_description">Accessibility node inspection for building UI hider scripts</string>
     <string name="reels_widget_label">Reel Stats</string>
     <string name="screentime_widget_label">ScreenTime Stats</string>
+    <string name="art_widget_label">Dot Art</string>
+    <string name="art_widget_description">A calm dot picture, with your screen time today in front.</string>
+    <string name="art_widget_pick_title">Pick a picture</string>
+    <string name="art_widget_show_screen_time">Show screen time today</string>
     <string name="timer_notification_channel_name">App Blocker Timers</string>
     <string name="timer_notification_channel_description">Active countdowns for blocked apps</string>
     <string-array name="days_of_week_monday_first">
@@ -1493,11 +1696,20 @@
     <string name="app_groups_empty_create">Make my own</string>
     <string name="smart_groups_button">Smart groups</string>
     <string name="smart_groups_title">Smart groups</string>
-    <string name="smart_groups_subtitle">Curbox looked at your last two weeks and made rules that fit your habits. The ones that help most are already picked. Starting with a few makes them easier to keep. All of this happens on your phone.</string>
-    <plurals name="smart_groups_imported_intro">
-        <item quantity="one">Curbox brought in %d day of your past screen time.</item>
-        <item quantity="other">Curbox brought in %d days of your past screen time.</item>
-    </plurals>
+    <string name="smart_groups_offer_title">Want a few ideas?</string>
+    <string name="smart_groups_offer_body">Your past days are in. Curbox found small changes that could fit you.</string>
+    <string name="smart_groups_offer_open">Take a look</string>
+    <string name="smart_groups_progress">%1$d of %2$d</string>
+    <string name="smart_groups_why">Why this?</string>
+    <string name="smart_groups_skip">Skip</string>
+    <string name="smart_groups_pick">Use this</string>
+    <string name="smart_groups_review_title">Ready to start?</string>
+    <string name="smart_groups_review_body">Nothing is on yet. Check your picks first.</string>
+    <string name="smart_groups_review_empty_title">Nothing picked</string>
+    <string name="smart_groups_review_empty_body">That is fine. You can come back anytime.</string>
+    <string name="smart_groups_more">More ideas</string>
+    <string name="smart_groups_turn_on">Turn on</string>
+    <string name="smart_groups_remove">Remove %1$s</string>
     <string name="smart_groups_loading">Looking at your habits...</string>
     <string name="smart_groups_not_enough_data">Curbox needs at least 3 days of usage to make good groups. Check back in a few days.</string>
     <string name="smart_groups_nothing">Your usage looks balanced. There is nothing to suggest right now.</string>
@@ -1516,8 +1728,8 @@
     <string name="smart_group_name_batch_notifications">Notifications in batches</string>
     <string name="smart_group_rule_limit">%1$s a day</string>
     <string name="smart_group_rule_split">%1$s on weekdays, %2$s on weekends</string>
-    <string name="smart_group_rule_pause">Wait %1$d seconds, say why, and pick how long you need</string>
-    <string name="smart_group_rule_window">Blocked %1$s to %2$s</string>
+    <string name="smart_group_rule_pause">Wait %1$d seconds first</string>
+    <string name="smart_group_rule_window">Fully blocked from %1$s to %2$s</string>
     <string name="smart_group_rule_tighten">%1$s a day, down from %2$s</string>
     <string name="smart_group_rule_add_to_limit">Shares its %1$s a day limit</string>
     <string name="smart_group_rule_add_to_limit_split">Shares its daily limits</string>
@@ -1525,12 +1737,24 @@
     <string name="smart_group_rule_add_to_pause">Pause before opening, like the rest</string>
     <string name="smart_group_rule_grayscale">These apps turn gray while you use them</string>
     <string name="smart_group_rule_quiet_nights">Do Not Disturb from %1$s to %2$s</string>
-    <string name="smart_group_rule_batch_notifications">Delivered at %1$s</string>
+    <plurals name="smart_group_rule_batch_notifications">
+        <item quantity="one">Notifications once a day</item>
+        <item quantity="other">Notifications %d times a day</item>
+    </plurals>
+    <string name="smart_group_batch_times">They arrive at %1$s.</string>
+    <string name="smart_group_now_daily">You spend about %1$s a day here now.</string>
+    <string name="smart_group_now_opens">You open these about %1$d times a day.</string>
+    <string name="smart_group_now_all_opens">You open apps about %1$d times a day.</string>
+    <string name="smart_group_now_night">You use these for about %1$s each night.</string>
+    <string name="smart_group_now_phone_night">Your phone is in use for about %1$s each night.</string>
+    <string name="smart_group_now_morning">You spend about %1$s here after waking up.</string>
+    <string name="smart_group_now_kept">You kept your limit on %1$d of the last %2$d days.</string>
+    <string name="smart_group_now_gap">You still use these for about %1$s a day then.</string>
     <string name="smart_group_reason_limit">On a normal day you spend %1$s here. The limit is a small step below that. Small steps are easier to keep, and you can go lower later.</string>
     <string name="smart_group_reason_split">On a normal weekday you spend %1$s here, and %2$s on a weekend day. Each part of the week gets a limit a little below that, so it fits your real days.</string>
     <string name="smart_group_reason_pause">You open these about %1$d times a day, and most visits last about %2$s. Quick opens like these are often a habit, not a choice. A short pause where you type why you came and pick how long you need gives you a moment to decide. When the time is up, Curbox asks again.</string>
-    <string name="smart_group_reason_bedtime">You use these apps for about %1$s each night. Late scrolling pushes sleep back. A block from %2$s to %3$s fits your nights and leaves time to wind down.</string>
-    <string name="smart_group_reason_morning">You spend about %1$s on these in the first hour after you wake up. Starting the day with your own plans, not a feed, makes the rest of the day feel calmer.</string>
+    <string name="smart_group_reason_bedtime">You use these apps for about %1$s each night. Late scrolling pushes sleep back. A block from %2$s to %3$s fits your nights and leaves time to wind down. These apps stay closed the whole time, because it is hard to stop at a few minutes when you are tired.</string>
+    <string name="smart_group_reason_morning">You spend about %1$s on these in the first hour after you wake up. Starting the day with your own plans, not a feed, makes the rest of the day feel calmer. These apps stay closed until the hour is over.</string>
     <string name="smart_group_reason_tighten">You stayed under this limit on %1$d of the last %2$d days. Nice work. You are ready for the next small step.</string>
     <string name="smart_group_reason_add_to_limit">You spend about %1$s a day on these, and they have no limit yet. They are like the apps already in %2$s, so they can share its limit instead of starting a new group.</string>
     <string name="smart_group_reason_add_to_block">%2$s blocks other apps at these times, but you still use these for about %1$s a day then. Adding them closes the gap.</string>
@@ -1540,20 +1764,25 @@
     <string name="smart_group_reason_batch_notifications">You open apps about %1$d times a day. Each notification is a small pull back to your phone. Getting them a few times a day means fewer pulls and less stress.</string>
     <string name="smart_group_reason_batch_instant">Chats and calls still come right away.</string>
     <string name="smart_group_needs_access">Curbox needs your OK for this first. Tap Allow, turn on Curbox, then come back here.</string>
-    <string name="smart_group_grayscale_setup">Gray screens need a one time setup. You can add this now and finish it later in Grayscale.</string>
     <string name="smart_group_grayscale_optional">Works right away by fading colors. For full gray, you can finish an optional setup later in Grayscale.</string>
     <string name="smart_group_allow_access">Allow</string>
     <string name="smart_group_seconds">%1$d seconds</string>
     <string name="smart_group_saves_month">Gives you back about %1$s a month</string>
     <string name="smart_group_more_items">+%1$d</string>
-    <plurals name="smart_groups_add">
-        <item quantity="one">Use %d suggestion</item>
-        <item quantity="other">Use %d suggestions</item>
-    </plurals>
     <plurals name="smart_groups_added">
         <item quantity="one">Done. You can change or turn it off anytime.</item>
         <item quantity="other">Done. You can change or turn them off anytime.</item>
     </plurals>
+    <!-- Ends the ideas offered after the first import. It only tells about tamper protection. -->
+    <plurals name="smart_groups_tamper_title">
+        <item quantity="one">Your pick is on</item>
+        <item quantity="other">Your picks are on</item>
+    </plurals>
+    <string name="smart_groups_tamper_body">For now, any rule is easy to undo. Tamper protection can make Curbox wait before a looser rule starts. It stays off unless you turn it on.</string>
+    <string name="smart_groups_tamper_how">How it works</string>
+    <string name="smart_groups_tamper_details">A looser rule gives you more time, like more minutes on Instagram or turning a block off. With a 1 hour wait, that change starts an hour later. Stricter rules always start right away. You pick the wait, from 10 minutes to 2 days.</string>
+    <string name="smart_groups_tamper_anti_uninstall">Tamper protection can also stop Curbox from being removed or switched off. It is free, but needs a few more steps to set up.</string>
+    <string name="smart_groups_tamper_open">Show me</string>
     <!-- Shown on the warning screen of groups made by smart groups. -->
     <string-array name="smart_group_messages_limit">
         <item>You set this limit for a reason. Future you will be glad you kept it.</item>
@@ -1622,23 +1851,23 @@
     <string name="usage_recap_app_and_time">%1$s %2$s</string>
     <string name="nudges">Nudges</string>
     <string name="nudges_card_desc">A heads up when you\'ve been on your phone too long</string>
-    <string name="nudges_intro">Curbox notices when you slip into autopilot, like a long scroll, lots of reels, or checking your phone again and again. Then it sends a quick, friendly ping so you can choose what to do next.</string>
+    <string name="nudges_intro">Curbox notices when you slip into autopilot, like a long scroll, lots of short videos, or opening the same apps again and again. Then it sends a quick, friendly ping so you can choose what to do next.</string>
     <string name="nudges_enable">Send me nudges</string>
     <string name="nudges_intensity">HOW OFTEN</string>
     <string name="nudges_intensity_chill">Chill</string>
     <string name="nudges_intensity_balanced">Balanced</string>
     <string name="nudges_intensity_strict">Strict</string>
-    <string name="nudges_intensity_chill_desc">Only speaks up when things really pile up. About 30 minutes in one app or 40 reels in a row. At most 5 nudges a day.</string>
-    <string name="nudges_intensity_balanced_desc">A nudge after about 20 minutes in one app or 25 reels in a row. At most 8 nudges a day.</string>
-    <string name="nudges_intensity_strict_desc">Steps in early. About 12 minutes in one app or 15 reels in a row. At most 12 nudges a day.</string>
+    <string name="nudges_intensity_chill_desc">Only speaks up when things really pile up. About 30 minutes of scrolling or 40 short videos. At most 4 nudges a day.</string>
+    <string name="nudges_intensity_balanced_desc">A nudge after about 20 minutes of scrolling or 25 short videos. At most 6 nudges a day.</string>
+    <string name="nudges_intensity_strict_desc">Steps in early. About 12 minutes of scrolling or 15 short videos. At most 10 nudges a day.</string>
     <string name="nudges_late_night">Bedtime nudges</string>
-    <string name="nudges_late_night_desc">A gentle reminder when you are still on your phone after bedtime.</string>
+    <string name="nudges_late_night_desc">A gentle reminder when you are still scrolling around bedtime.</string>
     <string name="nudges_bedtime">Bedtime: %1$s</string>
     <string name="nudges_pick_bedtime">When do you want to go to bed?</string>
     <string name="nudges_preview">Show me an example</string>
     <string name="nudges_preview_app">Instagram</string>
     <string name="nudges_notifications_off">Notifications are off for Curbox. Turn them on to get nudges.</string>
-    <string name="nudges_how_it_works">Nudges watch social, video, game, and news apps, plus the apps in your block groups. Chat and email never count. Nudges wait for a natural pause, like the end of a video, so they don\'t cut you off mid scene. Close the app after a nudge and Curbox cheers you on. If one kind of nudge never helps you, Curbox sends it less often.</string>
+    <string name="nudges_how_it_works">Nudges watch social, video, game, and news apps, plus the apps in your active block groups. Chat and email never count, and neither does time you spend typing. Curbox waits for a good moment, like when you scroll to the next post. Long videos and games get more time. Curbox stays quiet during calls and when Do Not Disturb is on. If one kind of nudge never helps you, Curbox sends it less often.</string>
     <string name="nudges_ignored_apps">Apps to skip (%1$d)</string>
     <string name="nudges_ignored_apps_0">Apps to skip (0)</string>
     <string name="nudges_ignored_apps_desc">Curbox never nudges you in these apps. Good for apps you use for work, study, or reading.</string>
@@ -1647,183 +1876,166 @@
     <string name="nudges_reason_hint">Like: read more books</string>
     <string name="nudge_channel_name">Nudges</string>
     <string name="nudge_channel_desc">Friendly pings when you have been on your phone for a while</string>
-    <string name="nudge_action_done">I\'m done</string>
+    <string name="nudge_action_done">Close app</string>
     <string name="nudge_action_snooze">5 more min</string>
-    <string name="nudge_action_snooze_reels">5 more reels</string>
+    <string name="nudge_action_snooze_reels">5 more videos</string>
     <string name="nudge_action_help">Help me stop</string>
-    <plurals name="nudge_break_seconds">
+    <plurals name="nudge_seconds">
         <item quantity="one">%d second</item>
         <item quantity="other">%d seconds</item>
     </plurals>
-    <plurals name="nudge_break_minutes">
+    <plurals name="nudge_minutes">
         <item quantity="one">%d minute</item>
         <item quantity="other">%d minutes</item>
     </plurals>
-    <plurals name="nudge_break_hours">
-        <item quantity="one">about an hour</item>
-        <item quantity="other">about %d hours</item>
-    </plurals>
-    <!-- Minutes|something that takes about that long. Used as "about as long as %5$s". -->
-    <string-array name="nudge_comparisons" translatable="false">
-        <item>0|a quick walk around the block</item>
-        <item>18|a power nap</item>
-        <item>25|a TV episode</item>
-        <item>40|a full workout</item>
-        <item>55|a long call with a friend</item>
-        <item>75|most of a movie</item>
-        <item>100|a whole movie</item>
-        <item>150|a long hike</item>
+    <string name="nudge_two_apps">%1$s and %2$s</string>
+    <string name="nudge_many_apps">%1$s, %2$s and more</string>
+    <!-- Nudge lines are "Title|Body". Each one must make sense on its own, so say what happened first.
+         A pop up cuts the body off after about 45 letters, so keep the point inside that. -->
+    <!-- %1$s apps used in this sitting, %3$s time spent on them -->
+    <string-array name="nudge_session">
+        <item>%3$s on %1$s|Still enjoying it, or ready to stop?</item>
+        <item>%3$s on %1$s|Did you find what you came for?</item>
+        <item>%3$s on %1$s|Want to keep going, or take a break?</item>
+        <item>%3$s on %1$s|Is this a good place to stop?</item>
     </string-array>
-    <string-array name="nudge_session_gentle">
-        <item>%2$d minutes on %1$s|Still enjoying it, or just scrolling?</item>
-        <item>Hey, quick check|You opened %1$s %2$d minutes ago. Still worth it?</item>
-        <item>%2$d minutes in|What did you open %1$s for? Did you find it?</item>
-        <item>Take one breath|%2$d minutes on %1$s. How do you feel right now?</item>
-        <item>Little check in|Is %1$s still fun, or just easy?</item>
-        <item>Still with me?|%2$d minutes on %1$s. Blink, stretch, then decide.</item>
+    <string-array name="nudge_session_again">
+        <item>Still on %1$s|It\'s been %3$s. Time for a break?</item>
+        <item>%3$s on %1$s now|It will still be there later. Stop here?</item>
+        <item>%3$s on %1$s now|Look up and rest your eyes for a bit.</item>
+        <item>Still on %1$s|%3$s so far. Want to do something else?</item>
     </string-array>
-    <string-array name="nudge_session_playful">
-        <item>%2$d minutes on %1$s|That\'s about as long as %5$s.</item>
-        <item>Still on %1$s|%2$d minutes. Was there something else you wanted to do today?</item>
-        <item>Okay, %2$d minutes|The feed will still be there later. Promise.</item>
-        <item>This one is running long|%2$d minutes. Long enough for %5$s. Your call.</item>
-        <item>Be honest|Are the last 10 minutes of %1$s better than the first 10?</item>
+    <string-array name="nudge_session_video">
+        <item>%3$s on %1$s|Want to stop before the next video?</item>
+        <item>%3$s on %1$s|Watch more, or is that enough for now?</item>
+        <item>%3$s on %1$s|Good time to get up and stretch.</item>
     </string-array>
-    <string-array name="nudge_session_cheeky">
-        <item>%2$d minutes on %1$s|Honestly? It stopped being fun a while ago.</item>
-        <item>Alright, that\'s a lot|%2$d minutes on %1$s. About as long as %5$s.</item>
-        <item>%2$d minutes gone|You can\'t get those back. You can keep the next ones.</item>
-        <item>Me again|%2$d minutes on %1$s. I\'ll stop asking when you stop scrolling.</item>
-        <item>Real talk|%1$s has a whole team working to keep you here. You only need one tap to leave.</item>
-        <item>Fun fact|%1$s is built to never feel finished. You get to decide when it is.</item>
+    <string-array name="nudge_session_game">
+        <item>%3$s on %1$s|Want to stop after this round?</item>
+        <item>%3$s on %1$s|Finish up, then take a break?</item>
+        <item>%3$s on %1$s|Good time to rest your eyes.</item>
     </string-array>
+    <!-- %2$d short videos watched in this sitting -->
     <string-array name="nudge_reels">
-        <item>%2$d reels in a row|Can you name three of them?</item>
-        <item>That\'s %2$d reels|The feed never ends. You have to end it.</item>
-        <item>%2$d reels|Funny how they all blur together, right?</item>
-        <item>You\'ve watched %2$d reels|Do you feel better than when you started?</item>
-        <item>%2$d reels and counting|One more always turns into ten. Stop on this one?</item>
+        <item>You watched %2$d short videos|Want to make this the last one?</item>
+        <item>%2$d short videos so far|Is this a good place to stop?</item>
+        <item>%2$d short videos in one go|Do you remember the first one?</item>
     </string-array>
     <string-array name="nudge_reels_again">
-        <item>%2$d reels now|Each one is picked to keep you swiping. You can stop anyway.</item>
-        <item>Still swiping?|%2$d reels. Your brain is tired, even if your thumb isn\'t.</item>
-        <item>%2$d reels|The best one is not coming. It never does.</item>
-        <item>Okay, %2$d reels|Put it down for 2 minutes and see how you feel.</item>
+        <item>Now at %2$d short videos|You\'re still swiping. Time for a break?</item>
+        <item>%2$d short videos so far|Put the phone down for 2 minutes?</item>
+        <item>That\'s %2$d short videos|That\'s a lot for one sitting. Stop here?</item>
     </string-array>
+    <!-- %1$s apps used in this sitting, %3$s time spent on them, %5$s the reason the user typed in -->
     <string-array name="nudge_reason">
-        <item>Remember why?|You told me: \"%5$s\". Is %1$s helping with that?</item>
-        <item>A note from you|\"%5$s\". Still true?</item>
-        <item>You wrote this|\"%5$s\". Maybe now is a good time.</item>
-        <item>Hey, it\'s your own words|\"%5$s\". Close %1$s and go do it?</item>
+        <item>%3$s on %1$s|Your reason to stop: \"%5$s\"</item>
+        <item>Why you want less phone time|You wrote: \"%5$s\"</item>
     </string-array>
-    <string-array name="nudge_pickups">
-        <item>Back again?|%2$d unlocks this hour. What are you hoping to find?</item>
-        <item>%2$d unlocks in an hour|Nothing new in there. Maybe flip it face down for a bit.</item>
-        <item>Phone check number %2$d|Bored, or waiting on something?</item>
-        <item>%2$d pickups this hour|Try leaving it in another room for a while.</item>
-        <item>Hey, you|Before you open anything, what do you actually need?</item>
+    <!-- %1$s apps the user keeps opening, %2$d times opened in the last hour -->
+    <string-array name="nudge_reopen">
+        <item>%2$d visits in the last hour|You keep opening %1$s.</item>
+        <item>Just checking again?|%2$d times in the last hour on %1$s.</item>
     </string-array>
-    <string-array name="nudge_bounce">
-        <item>Hopping around a lot|%2$d app opens in a few minutes. Looking for something?</item>
-        <item>Nothing hitting the spot?|You opened %2$d apps just now. That might be boredom talking.</item>
-        <item>%2$d apps in 10 minutes|Maybe the phone isn\'t what you need right now.</item>
-        <item>Restless?|Sometimes the itch is for a break, not a new app.</item>
-    </string-array>
+    <!-- %1$s the app on screen, %3$s time in social, video, game, and news apps today, %5$s the same for a usual day -->
     <string-array name="nudge_over_usual">
-        <item>That\'s a normal day|%3$s so far, about your usual. The rest is extra.</item>
-        <item>%3$s today|That\'s your usual already. Keep the rest light?</item>
-        <item>Usual day, done|%3$s of screen time. Anything more is bonus.</item>
+        <item>More scrolling than usual|%3$s today, usually about %5$s. That counts apps like %1$s.</item>
+        <item>Over your usual time|%3$s today. Most days it\'s %5$s. That counts apps like %1$s.</item>
     </string-array>
-    <string-array name="nudge_way_over_usual">
-        <item>%3$s today|That\'s way past your usual. Rough day?</item>
-        <item>Heavy phone day|%3$s so far. Might be time to call it.</item>
-        <item>Way over your usual|%3$s today. What would you rather be doing?</item>
-        <item>Long day on the phone|%3$s already. Tomorrow can be lighter.</item>
-    </string-array>
+    <!-- %1$s the app on screen, %3$s time left until bedtime -->
     <string-array name="nudge_bedtime_soon">
-        <item>Bedtime in %2$d minutes|Good time to find a stopping point.</item>
-        <item>Heads up|%2$d minutes until bed. Finish this one, then wind down?</item>
-        <item>Almost bedtime|Phone on the charger in %2$d minutes. Deal?</item>
+        <item>Bedtime in %3$s|Good time to finish up on %1$s.</item>
+        <item>%3$s until bedtime|Finish this, then put the phone away?</item>
     </string-array>
+    <!-- %1$s the app on screen, %4$s the time now, %5$s the bedtime -->
     <string-array name="nudge_late_night">
-        <item>It\'s %4$s|Bed is calling. Phone on the charger?</item>
-        <item>Past your bedtime|Tomorrow you will be tired. Be nice to tomorrow you.</item>
-        <item>Time to wind down|Lights off, phone away. The rest can wait.</item>
-        <item>Hey, it\'s %4$s|Nothing on here is worth losing sleep over.</item>
+        <item>It\'s past your bedtime|It\'s %4$s. Your bedtime is %5$s.</item>
+        <item>It\'s %4$s|Past your %5$s bedtime. Time to sleep?</item>
     </string-array>
-    <string-array name="nudge_very_late_night">
-        <item>It\'s %4$s|Still up? This can wait until morning.</item>
-        <item>Go to sleep|Seriously. You will thank yourself tomorrow.</item>
-        <item>%4$s already|Whatever this is, it will still be here when you wake up.</item>
-        <item>Okay, it\'s really late|Phone down. Eyes closed. You\'ve got this.</item>
+    <string-array name="nudge_late_night_again">
+        <item>It\'s %4$s now|Close %1$s and get some sleep?</item>
+        <item>Still up at %4$s?|%1$s can wait until morning.</item>
     </string-array>
+    <!-- %1$s the app on screen -->
     <string-array name="nudge_snooze_over">
-        <item>That\'s 5 minutes|Time to close %1$s, like you said.</item>
-        <item>Time\'s up|You asked for 5 more. Ready to close %1$s?</item>
-        <item>5 minutes are up|Close %1$s and you\'re done. Easy.</item>
+        <item>Your 5 minutes are up|Ready to close %1$s?</item>
+        <item>That was 5 more minutes|Time to close %1$s, like you planned?</item>
     </string-array>
+    <!-- %1$s the app on screen, %2$d short videos the user asked for -->
     <string-array name="nudge_snooze_over_reels">
-        <item>That was %2$d|You said %2$d more reels. This is where you stop.</item>
-        <item>%2$d reels, done|Close %1$s now and keep your word.</item>
-        <item>Promise time|%2$d reels, just like you said. Ready?</item>
+        <item>That was %2$d more videos|Ready to close %1$s?</item>
+        <item>Your %2$d videos are done|Time to close %1$s, like you planned?</item>
     </string-array>
+    <!-- %1$s the app the user closed -->
     <string-array name="nudge_win_listened">
-        <item>YESSS|You actually closed it. I\'m so proud of you right now.</item>
-        <item>Okay wow|You listened. Honestly did not see that coming.</item>
-        <item>That\'s my human|Go do something real. I\'ll be right here.</item>
-        <item>Look at you|See? The world kept spinning without the feed.</item>
-        <item>Freedom!|Go grab some water. Stretch. Look out a window.</item>
-        <item>Nice.|Quietly doing a little happy dance over here.</item>
-        <item>You did it|Closing it is the hard part. You just did the hard part.</item>
+        <item>You closed %1$s|Nice work. Enjoy your break.</item>
+        <item>Nice, you stopped|Closing %1$s is the hard part.</item>
+        <item>Good stop|%1$s is closed. Enjoy your break.</item>
     </string-array>
+    <!-- %1$s the app the user closed, %2$d times they stopped after a nudge today -->
     <string-array name="nudge_win_progress">
-        <item>That\'s %2$d today!|%2$d good stops today. You\'re getting good at this.</item>
-        <item>Stop number %2$d|Every one makes the next one easier.</item>
-        <item>Again!|That\'s %2$d times today you put it down. Love that.</item>
-        <item>%2$d for today|You\'re on a roll. Keep it going.</item>
+        <item>You closed %1$s|You\'ve stopped %2$d times today. Nice.</item>
+        <item>Nice, you stopped again|That\'s %2$d times today.</item>
     </string-array>
+    <!-- %2$d times the user stopped after a nudge, ever -->
     <string-array name="nudge_win_milestone">
-        <item>%2$d good stops!|That\'s a habit forming. Seriously proud of you.</item>
-        <item>Milestone: %2$d|%2$d times you closed the app when it counted.</item>
-        <item>Wow. %2$d.|%2$d good stops since we met. That\'s all you.</item>
+        <item>%2$d good stops in all|You listened to %2$d nudges so far. Great job.</item>
     </string-array>
     <string-array name="nudge_win_kept_word">
-        <item>A person of their word|You said 5 and meant 5. Respect.</item>
-        <item>Right on time|Honestly? Impressive. Most people ask for more.</item>
-        <item>Look who kept their promise|Me. I\'m looking at you. Proudly.</item>
+        <item>You kept your word|5 more, then you closed %1$s. Nice.</item>
+        <item>You stopped when you said|%1$s is closed. Well done.</item>
     </string-array>
     <string-array name="nudge_win_goodnight">
-        <item>Goodnight!|Now the screen too, okay? Phone down, eyes closed.</item>
-        <item>Yes. Sleep.|Put it on the charger and don\'t look back.</item>
-        <item>Proud of you|Sleep well. I mean it.</item>
+        <item>Good night|%1$s is closed. Sleep well.</item>
+        <item>Time to sleep|You closed %1$s. See you tomorrow.</item>
     </string-array>
     <string-array name="nudge_win_comeback">
-        <item>Comeback!|Stopping twice is harder than stopping once. Nice.</item>
-        <item>There you go|Slipping is normal. Coming back is the real skill.</item>
-        <item>Okay, I forgive you|That\'s how it\'s done. Go enjoy your break.</item>
-        <item>Redemption!|You closed it. That\'s what counts.</item>
+        <item>You closed it again|Good. Stopping twice counts too.</item>
+        <item>Nice, %1$s is closed|It took two tries, and that\'s fine.</item>
     </string-array>
+    <!-- The user closed an app after a nudge, then opened it again. %1$s the app, %3$s how long the break was -->
     <string-array name="nudge_relapse">
-        <item>Noooo|We were doing so well. %1$s? Really?</item>
-        <item>Wait. What.|You closed one feed and opened %1$s %3$s later.</item>
-        <item>I saw that|%1$s already? It\'s okay. Close it and we\'ll pretend this never happened.</item>
-        <item>Oh come on|That break lasted %3$s. I timed it.</item>
-        <item>Nooo, not %1$s|I\'m not mad. Just a little sad.</item>
-        <item>Hold on|We said we were done. Close %1$s with me?</item>
+        <item>Back on %1$s?|Your break was %3$s. Close it again?</item>
+        <item>You opened %1$s again|Still want that break?</item>
     </string-array>
-    <string-array name="nudge_relapse_hop">
-        <item>Sneaky|Switching to %1$s still counts, you know.</item>
-        <item>Nice try|%1$s is still a feed. Close it with me?</item>
-        <item>Hmm|Different app, same scroll. Want to stop for real?</item>
+    <!-- Same, but they opened a different app. %1$s the new app, %5$s the app they closed -->
+    <string-array name="nudge_relapse_other_app">
+        <item>Now on %1$s?|You just closed %5$s for a break.</item>
+        <item>From %5$s to %1$s|Still want that break?</item>
     </string-array>
-    <string-array name="nudge_relapse_reason">
-        <item>Hey, remember?|You told me: \"%5$s\". %1$s won\'t get you there.</item>
-        <item>Wait|\"%5$s\". That was you. Close %1$s?</item>
-        <item>Before you scroll|You wrote \"%5$s\". Still want that?</item>
-    </string-array>
+    <!-- %1$s the app on screen, %4$s the time now -->
     <string-array name="nudge_relapse_late_night">
-        <item>Nooo, it\'s %4$s|Back on %1$s? Your bed is right there.</item>
-        <item>Hey. Hey.|I literally just said goodnight. Why are we on %1$s?</item>
-        <item>Caught you|%1$s at %4$s. Tomorrow you is going to be so tired.</item>
+        <item>It\'s %4$s|You were about to sleep. Close %1$s?</item>
+        <item>Back on %1$s at %4$s?|It can wait until morning.</item>
     </string-array>
+
+    <!-- Story cards: pictures of screen time to share -->
+    <string name="story_card_open">Share your screen time</string>
+    <string name="story_card_screen_time">Screen time</string>
+    <!-- %1$s is what the card says, like "YouTube: 47m", %2$s the date -->
+    <string name="story_card_description">Story card. %1$s, %2$s</string>
+    <!-- %1$s is an app name, "Screen time" or one of the attention span lines below, %2$s the time -->
+    <string name="story_card_summary">%1$s: %2$s</string>
+    <!-- %1$s is an app name -->
+    <string name="story_card_attention_on">My attention span on %1$s</string>
+    <string name="story_card_attention">My attention span</string>
+    <string name="story_card_short_videos">Short videos</string>
+    <string name="story_card_attention_label">attention span per video</string>
+    <string name="story_card_videos">Videos watched</string>
+    <string name="story_card_video_time">Time on videos</string>
+    <string name="story_card_seconds">%1$ds</string>
+    <string name="story_card_detail_total">Total</string>
+    <string name="story_card_detail_top_apps">Top 3 apps</string>
+    <string name="story_card_detail_top_sites">Top 3 sites</string>
+    <string name="story_card_detail_three_days">Last 3 days</string>
+    <string name="story_card_detail_week">Last 7 days</string>
+    <string name="story_card_color_milk">Milk</string>
+    <string name="story_card_color_blush">Blush</string>
+    <string name="story_card_color_butter">Butter</string>
+    <string name="story_card_color_sage">Sage</string>
+    <string name="story_card_color_sky">Sky</string>
+    <string name="story_card_color_night">Night</string>
+    <string name="story_card_no_time">0m</string>
+    <string name="story_card_share_title">Share your story card</string>
+    <!-- %1$s is what the card says, like "YouTube: 47m" -->
+    <string name="story_card_share_text">%1$s. Tracked with curbox.app</string>
 </resources>

@@ -26,6 +26,7 @@ import neth.iecal.curbox.databinding.FragmentCreateAppGroupBinding
 import neth.iecal.curbox.ui.activity.SelectAppsActivity
 import neth.iecal.curbox.ui.fragments.main.reducers.blockertools.shared.DisableWarningGate
 import neth.iecal.curbox.utils.scheduleConflictsWith
+import neth.iecal.curbox.ui.openScreenOver
 import java.util.UUID
 
 class CreateAppGroupFragment : Fragment() {
@@ -133,11 +134,7 @@ class CreateAppGroupFragment : Fragment() {
                 isNew = groupId == null,
                 supportsOnEachOpen = true
             )
-            parentFragmentManager.beginTransaction()
-                .hide(this)
-                .add(R.id.fragment_holder, configFragment)
-                .addToBackStack(null)
-                .commit()
+            parentFragmentManager.openScreenOver(this, configFragment)
         }
 
         parentFragmentManager.setFragmentResultListener("result_warning_config", viewLifecycleOwner) { _, bundle ->
@@ -227,7 +224,10 @@ class CreateAppGroupFragment : Fragment() {
                     arguments?.putString("group_id", newGroupId)
                 }
 
-                Toast.makeText(requireContext(), getString(R.string.group_saved_successfully), Toast.LENGTH_SHORT).show()
+                // A change that has to wait is announced by the settings change delay.
+                if (!viewModel.hasWaitingChange(newGroupId)) {
+                    Toast.makeText(requireContext(), getString(R.string.group_saved_successfully), Toast.LENGTH_SHORT).show()
+                }
                 requireActivity().finish()
             } catch (e: CancellationException) {
                 throw e
@@ -257,11 +257,7 @@ class CreateAppGroupFragment : Fragment() {
     }
 
     private fun openWebsitesEditor() {
-        parentFragmentManager.beginTransaction()
-            .hide(this)
-            .add(R.id.fragment_holder, GroupWebsitesFragment())
-            .addToBackStack(null)
-            .commit()
+        parentFragmentManager.openScreenOver(this, GroupWebsitesFragment())
     }
 
     override fun onHiddenChanged(hidden: Boolean) {
@@ -301,7 +297,9 @@ class CreateAppGroupFragment : Fragment() {
         isDeleting = true
         viewLifecycleOwner.lifecycleScope.launch {
             viewModel.deleteGroup(groupId)
-            Toast.makeText(requireContext(), getString(R.string.group_deleted), Toast.LENGTH_SHORT).show()
+            if (!viewModel.hasWaitingChange(groupId)) {
+                Toast.makeText(requireContext(), getString(R.string.group_deleted), Toast.LENGTH_SHORT).show()
+            }
             requireActivity().finish()
         }
     }

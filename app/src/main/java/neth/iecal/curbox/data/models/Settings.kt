@@ -20,6 +20,10 @@ data class Settings(
     val ghostAppsConfig: GhostAppsConfig = GhostAppsConfig(),
     val isGhostAppsTipHidden: Boolean = false,
     val usageBackgroundArt: String = "",
+    /** If the dot art may move. Null until the user picks, which leaves it to how fast the phone is. */
+    val artAnimationsChoice: Boolean? = null,
+    /** Id of the picked AppTheme. Empty until the user picks one, which means the default. */
+    val appTheme: String = "",
     val usageTrackerIgnoredApps: List<String> = listOf(),
     val usageRecapConfig: UsageRecapConfig = UsageRecapConfig(),
     val nudgeConfig: NudgeConfig = NudgeConfig(),
@@ -40,6 +44,7 @@ data class Settings(
     val reelCounterOverlayConfig: ReelCounterOverlayConfig = ReelCounterOverlayConfig(),
     val nextWebsiteRecheckTime: Long = 0L,
     val serviceProtectionConfig: ServiceProtectionConfig = ServiceProtectionConfig(),
-    val antiUninstallConfig2: AntiUninstallConfig = AntiUninstallConfig(),
-    val settingsChangeDelayConfig2: SettingsChangeDelayConfig = SettingsChangeDelayConfig()
+    val settingsChangeDelayConfig2: SettingsChangeDelayConfig = SettingsChangeDelayConfig(),
+    /** Measures the settings change delay. */
+    val waitClock: WaitClock = WaitClock()
 )

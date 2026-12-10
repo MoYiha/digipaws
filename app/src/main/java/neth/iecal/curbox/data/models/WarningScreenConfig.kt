@@ -7,6 +7,9 @@ import com.google.gson.stream.JsonToken
 import com.google.gson.stream.JsonWriter
 import java.io.IOException
 
+/** The longest unlock the user can pick on the warning screen. */
+const val MAX_PICKED_UNLOCK_MINUTES = 100
+
 //You can setup a custom message to appear here!
 data class AppBlockerWarningScreenConfig(
     @field:JsonAdapter(WarningMessagesAdapter::class)
@@ -37,6 +40,10 @@ data class AppBlockerWarningScreenConfig(
     /** For app groups, grant access only for the current selected-app session. */
     val isOnOpenConfig: Boolean = false,
     val externalUnlockCondition: ExternalUnlockCondition? = null,
+    /** The user needs a phrase from a friend, which also sets how long the unlock lasts. */
+    val isFriendUnlockRequirementEnabled: Boolean = false,
+    /** Key shared with the friend's page, as 32 hex digits. See FriendUnlock. */
+    val friendUnlockKey: String = "",
 )
 
 /**

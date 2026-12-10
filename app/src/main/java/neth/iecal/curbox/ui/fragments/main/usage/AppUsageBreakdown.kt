@@ -8,6 +8,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.appcompat.widget.TooltipCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -23,6 +24,7 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -36,8 +38,11 @@ import neth.iecal.curbox.databinding.ItemUsageBreakdownTileBinding
 import neth.iecal.curbox.ui.activity.FragmentActivity
 import neth.iecal.curbox.ui.fragments.main.reducers.anti_stimulants.grayscale.CreateGrayscaleGroupFragment
 import neth.iecal.curbox.ui.fragments.main.reducers.blockertools.appBlocker.CreateAppGroupFragment
+import neth.iecal.curbox.ui.fragments.main.usage.story.StoryCard
+import neth.iecal.curbox.ui.fragments.main.usage.story.StoryCardDialog
 import neth.iecal.curbox.utils.TimeTools
 import neth.iecal.curbox.utils.UsageStatsHelper
+import neth.iecal.curbox.ui.openScreen
 
 class AppUsageBreakdown : Fragment() {
 
@@ -51,6 +56,7 @@ class AppUsageBreakdown : Fragment() {
         private const val ARG_REEL_COUNT = "reel_count"
         private const val ARG_REEL_TIME = "reel_time"
         private const val ARG_PERIOD_LABEL = "period_label"
+        private const val ARG_PERIOD_START = "period_start"
         private const val ARG_PERIOD_END = "period_end"
 
         private const val MAX_RANGE_DAYS = 30
@@ -62,6 +68,7 @@ class AppUsageBreakdown : Fragment() {
             websites: List<WebsiteStatsEntity> = emptyList(),
             reelUsage: ReelUsageStatsEntity? = null,
             periodLabel: String? = null,
+            periodStart: LocalDate? = null,
             periodEnd: LocalDate? = null
         ) = AppUsageBreakdown().apply {
             val domains = websites
@@ -81,6 +88,7 @@ class AppUsageBreakdown : Fragment() {
                     putLong(ARG_REEL_TIME, reelUsage.totalTime)
                 }
                 putString(ARG_PERIOD_LABEL, periodLabel)
+                periodStart?.let { putLong(ARG_PERIOD_START, it.toEpochDay()) }
                 periodEnd?.let { putLong(ARG_PERIOD_END, it.toEpochDay()) }
             }
         }
@@ -122,6 +130,7 @@ class AppUsageBreakdown : Fragment() {
     // Twice the longest range, so each range can be compared with the days before it.
     // Oldest first.
     private var dailyUsage: List<Long>? = null
+    private var dailyUsageJob: Job? = null
     private var selectedRange = 7
 
     private val dayLabelFormatter = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.getDefault())
@@ -149,6 +158,33 @@ class AppUsageBreakdown : Fragment() {
         observeRules()
 
         binding.btnCreateNewRule.setOnClickListener { showCreateRuleDialog() }
+        binding.openStoryCard.setOnClickListener { openStoryCard() }
+        TooltipCompat.setTooltipText(binding.openStoryCard, binding.openStoryCard.contentDescription)
+    }
+
+    private fun openStoryCard() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            // The card shows the days before, which may still be loading.
+            dailyUsageJob?.join()
+            val start = if (args.containsKey(ARG_PERIOD_START)) {
+                LocalDate.ofEpochDay(args.getLong(ARG_PERIOD_START))
+            } else {
+                chartEnd
+            }
+            StoryCardDialog.show(
+                childFragmentManager,
+                StoryCard(
+                    packageName = stat.packageName,
+                    totalMs = stat.totalTime,
+                    start = start,
+                    end = chartEnd,
+                    days = dailyUsage.orEmpty().takeLast(StoryCard.DAYS),
+                    topSites = websites.take(StoryCard.TOP_COUNT),
+                    videos = args.getInt(ARG_REEL_COUNT),
+                    videoMs = args.getLong(ARG_REEL_TIME)
+                )
+            )
+        }
     }
 
     private fun bindHeader() {
@@ -197,7 +233,7 @@ class AppUsageBreakdown : Fragment() {
             renderDailyBreakdown()
         }
 
-        viewLifecycleOwner.lifecycleScope.launch {
+        dailyUsageJob = viewLifecycleOwner.lifecycleScope.launch {
             dailyUsage = loadDailyUsage(MAX_RANGE_DAYS * 2)
             renderDailyBreakdown()
             binding.chartDays.animate().alpha(1f).setDuration(250).start()
@@ -361,11 +397,7 @@ class AppUsageBreakdown : Fragment() {
 
         binding.btnAllWebsites.isVisible = domains.size > MAX_WEBSITES
         binding.btnAllWebsites.setOnClickListener {
-            activity?.supportFragmentManager?.beginTransaction()
-                ?.setCustomAnimations(R.anim.fade_in, R.anim.fade_out)
-                ?.replace(R.id.fragment_holder, WebsiteUsageFragment.newInstance(stat.packageName))
-                ?.addToBackStack(null)
-                ?.commit()
+            activity?.supportFragmentManager?.openScreen(WebsiteUsageFragment.newInstance(stat.packageName))
         }
     }
 

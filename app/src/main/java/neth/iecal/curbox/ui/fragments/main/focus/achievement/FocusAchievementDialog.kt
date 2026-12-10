@@ -60,8 +60,10 @@ import kotlinx.coroutines.withContext
 import neth.iecal.curbox.BuildConfig
 import neth.iecal.curbox.CrashLogger
 import neth.iecal.curbox.R
+import neth.iecal.curbox.ads.Ads
 import neth.iecal.curbox.databinding.DialogFocusAchievementBinding
 import neth.iecal.curbox.databinding.DialogMakingVideoBinding
+import neth.iecal.curbox.ui.PermissionDisclosure
 import java.io.File
 
 /** Celebrates a finished focus session with a card the user can share to stories or chats. */
@@ -228,6 +230,9 @@ class FocusAchievementDialog : DialogFragment() {
     // The card cannot come back once dismissed, so its photos go. A rotation also lands here, and keeps them.
     override fun onDismiss(dialog: DialogInterface) {
         super.onDismiss(dialog)
+        // The user closing the card ends the session, a natural break for a full screen ad.
+        // A screen still on view is how a close by the user differs from the screen going away.
+        activity?.let { if (it.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) Ads.showBreakAd(it) }
         if (timelapseFrames == null || activity?.isChangingConfigurations == true) return
         val context = context?.applicationContext ?: return
         Thread { FocusTimelapse.clear(context) }.start()
@@ -589,7 +594,9 @@ class FocusAchievementDialog : DialogFragment() {
         if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
             launchCamera()
         } else {
-            cameraPermission.launch(Manifest.permission.CAMERA)
+            PermissionDisclosure.CAMERA_PHOTO.show(requireContext(), onCancel = ::clearPendingImageChoice) {
+                cameraPermission.launch(Manifest.permission.CAMERA)
+            }
         }
     }
 
@@ -788,7 +795,9 @@ class FocusAchievementDialog : DialogFragment() {
 
     private fun saveToGallery() {
         if (FocusCardGallery.needsPermission(requireContext())) {
-            storagePermission.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+            PermissionDisclosure.SAVE_TO_GALLERY.show(requireContext()) {
+                storagePermission.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+            }
             return
         }
         val context = requireContext().applicationContext

@@ -3,6 +3,8 @@ package neth.iecal.curbox.ui.fragments.main.usage
 import android.app.Application
 import android.content.Intent
 import android.content.pm.ApplicationInfo
+import android.provider.Telephony
+import android.telecom.TelecomManager
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
@@ -50,6 +52,34 @@ class SmartGroupsViewModel(application: Application) : AndroidViewModel(applicat
     private val _state = MutableLiveData<State>(State.Loading)
     val state: LiveData<State> = _state
 
+    // Where the user is in the ideas. Kept here so turning the phone does not start them over.
+    var ideas: List<SmartGroupSuggestion> = emptyList()
+        private set
+    val picked = mutableSetOf<String>()
+
+    /** The idea on screen, or [roundEnd] while the user reviews their picks. */
+    var step = 0
+
+    /** Where the ideas of this round end. */
+    var roundEnd = 0
+        private set
+    val currentIdea get() = if (step < roundEnd) ideas[step] else null
+    val hasMoreIdeas get() = roundEnd < ideas.size
+
+    /** True once the picks are saved and the last note shows, so they cannot be saved twice. */
+    var showsTamperNote = false
+
+    fun startIdeas(newIdeas: List<SmartGroupSuggestion>) {
+        if (ideas.isNotEmpty()) return
+        ideas = newIdeas
+        startNextRound()
+    }
+
+    fun startNextRound() {
+        step = roundEnd
+        roundEnd = minOf(roundEnd + IDEAS_PER_ROUND, ideas.size)
+    }
+
     init {
         viewModelScope.launch(Dispatchers.IO) {
             val result = try {
@@ -75,12 +105,13 @@ class SmartGroupsViewModel(application: Application) : AndroidViewModel(applicat
         val dayIndex = days.withIndex().associate { (index, date) -> date to index }
 
         val settings = dataStoreManager.settingsForEditing.first()
+        val contactApps = SMART_GROUP_NEVER_SUGGEST + defaultPhoneAndSmsApps()
         val excluded = buildSet {
             add(getApplication<Application>().packageName)
             getDefaultLauncherPackageName(getApplication<Application>().packageManager)?.let(::add)
             addAll(settings.usageTrackerIgnoredApps)
             addAll(URL_BAR_ID_LIST.keys)
-            addAll(SMART_GROUP_NEVER_SUGGEST)
+            addAll(contactApps)
         }
         val activeGroups = settings.blockedAppGroups.filter { it.isActive }
 
@@ -138,7 +169,7 @@ class SmartGroupsViewModel(application: Application) : AndroidViewModel(applicat
         val allDailyOpens = usageByDay.values.flatten()
             .filter { it.packageName != launcher && it.packageName != getApplication<Application>().packageName }
             .sumOf { it.sessions } / days.size
-        val instantApps = SMART_GROUP_NEVER_SUGGEST
+        val instantApps = contactApps
             .filter { packageManager.getLaunchIntentForPackage(it) != null }
             .sorted()
 
@@ -153,6 +184,15 @@ class SmartGroupsViewModel(application: Application) : AndroidViewModel(applicat
         )
         return if (suggestions.isEmpty() && tighten.isEmpty()) State.NothingToSuggest
         else State.Ready(suggestions + tighten)
+    }
+
+    /** Phone makers ship their own call and text apps, so the fixed list cannot name them all. */
+    private fun defaultPhoneAndSmsApps(): Set<String> {
+        val app = getApplication<Application>()
+        return setOfNotNull(
+            runCatching { app.getSystemService(TelecomManager::class.java)?.defaultDialerPackage }.getOrNull(),
+            runCatching { Telephony.Sms.getDefaultSmsPackage(app) }.getOrNull()
+        )
     }
 
     /** A group's apps and matching websites on each day, from the usage already loaded. */
@@ -283,5 +323,8 @@ class SmartGroupsViewModel(application: Application) : AndroidViewModel(applicat
 
     private companion object {
         const val ANALYSIS_DAYS = 14
+
+        // A few rules kept beat many rules dropped, so only the strongest are shown at first.
+        const val IDEAS_PER_ROUND = 3
     }
 }

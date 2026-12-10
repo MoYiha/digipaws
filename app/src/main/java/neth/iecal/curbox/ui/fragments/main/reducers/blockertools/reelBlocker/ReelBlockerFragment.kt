@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import neth.iecal.curbox.Constants
 import neth.iecal.curbox.R
+import neth.iecal.curbox.data.models.GatedSettingsField
 import neth.iecal.curbox.databinding.ReelBlockerFragmentBinding
 import neth.iecal.curbox.hardcoded.ReelAppConfig
 import neth.iecal.curbox.ui.activity.SelectAppsActivity
@@ -22,6 +23,7 @@ import neth.iecal.curbox.ui.fragments.main.reducers.blockertools.shared.DisableW
 import neth.iecal.curbox.utils.SettingsChangeDelayUtils
 import neth.iecal.curbox.utils.TemporaryDisableDialog
 import neth.iecal.curbox.utils.ViewUtils
+import neth.iecal.curbox.ui.openScreenOver
 
 class ReelBlockerFragment : Fragment() {
 
@@ -59,11 +61,12 @@ class ReelBlockerFragment : Fragment() {
     private fun setupListeners() {
         binding.switchEnableBlocker.setOnCheckedChangeListener { _, isChecked ->
             if (!isUpdatingUi) {
+                // The switch shows what works right now, so it only moves once the change is live.
+                renderSwitch(viewModel.isOn.value)
                 val config = viewModel.reelBlockerConfig.value
-                if (!isChecked && config.isActive) {
-                    isUpdatingUi = true
-                    binding.switchEnableBlocker.isChecked = true
-                    isUpdatingUi = false
+                if (isChecked) {
+                    viewModel.setIsActive(true)
+                } else if (config.isActive) {
                     disableWarningGate.launch(
                         Constants.WARNING_SCREEN_MODE_VIEW_BLOCKER,
                         REEL_BLOCKER_WARNING_ID,
@@ -71,19 +74,13 @@ class ReelBlockerFragment : Fragment() {
                     ) {
                         turnOffBlocker()
                     }
-                } else {
-                    viewModel.setIsActive(isChecked)
                 }
             }
         }
 
         binding.btnWarningConfig.setOnClickListener {
             val configFragment = neth.iecal.curbox.ui.fragments.main.reducers.blockertools.shared.WarningConfigFragment.newInstance(viewModel.reelBlockerConfig.value.warningScreenConfig, "result_warning_config_reel")
-            parentFragmentManager.beginTransaction()
-                .hide(this)
-                .add(R.id.fragment_holder, configFragment)
-                .addToBackStack(null)
-                .commit()
+            parentFragmentManager.openScreenOver(this, configFragment)
         }
 
         parentFragmentManager.setFragmentResultListener("result_warning_config_reel", viewLifecycleOwner) { _, bundle ->
@@ -122,14 +119,18 @@ class ReelBlockerFragment : Fragment() {
         }
     }
 
+    private fun renderSwitch(isOn: Boolean) {
+        isUpdatingUi = true
+        binding.switchEnableBlocker.isChecked = isOn
+        isUpdatingUi = false
+    }
+
     private fun observeViewModel() {
+        binding.waitingChange.bindTo(viewLifecycleOwner, GatedSettingsField.REEL_BLOCKER)
+        viewLifecycleOwner.lifecycleScope.launch { viewModel.isOn.collect(::renderSwitch) }
         viewLifecycleOwner.lifecycleScope.launch {
             viewModel.reelBlockerConfig.collectLatest { config ->
                 isUpdatingUi = true
-                // Avoid infinite loops by checking if state actually changed before triggering listeners
-                if (binding.switchEnableBlocker.isChecked != config.isActive) {
-                    binding.switchEnableBlocker.isChecked = config.isActive
-                }
                 val remaining = config.temporarilyDisabledUntilMs - System.currentTimeMillis()
                 val untilManuallyEnabled =
                     config.temporarilyDisabledUntilMs ==

@@ -47,12 +47,14 @@ object DonationPrompt {
     private const val ONE_DAY_MS = 24L * 60 * 60 * 1000
     private const val BASE_COOLDOWN_DAYS = 4L
     private const val MAX_COOLDOWN_DAYS = 60L
+    private const val COMMUNITY_GAP_DAYS = 2L
 
     /**
      * Records this app open and, when the timing is right, shows the prompt.
      * Safe to call on every main screen launch.
      */
     fun maybeShow(activity: AppCompatActivity) {
+        if (!BuildConfig.SUPPORTS_DONATIONS) return
         val prefs = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
         if (prefs.getBoolean(KEY_OPTED_OUT, false)) return
@@ -68,6 +70,8 @@ object DonationPrompt {
 
         if (now - lastShown < cooldownMs(timesShown)) return
         if (now - prefs.getLong(KEY_CARD_LAST_SHOWN, 0L) < CARD_GAP_DAYS * ONE_DAY_MS) return
+        // Both prompts become due around the same launch, so do not ask twice in a row.
+        if (now - CommunityPrompt.shownAt(activity) < COMMUNITY_GAP_DAYS * ONE_DAY_MS) return
 
         show(activity, prefs, timesShown, now)
     }
@@ -109,6 +113,11 @@ object DonationPrompt {
             .apply()
     }
 
+    fun openDonatePage(context: Context) {
+        recordDonateClick(context)
+        openUrl(context, DONATE_URL)
+    }
+
     // ---- Usage screen card ----
     //
     // Why it works the way it does:
@@ -116,8 +125,8 @@ object DonationPrompt {
     //    has already given the user something.
     //  - Variable timing: once due, the card only rolls in on some app opens. A card that
     //    sits there every day turns into wallpaper and gets ignored.
-    //  - Humor and one tap to close: a joke lowers the "you're guilting me" reflex, and
-    //    an easy exit keeps the ask feeling like a favor, not a toll.
+    //  - Plain copy and one tap to close: stating the facts without guilt or jokes, plus
+    //    an easy exit, keeps the ask feeling like a favor, not a toll.
     //  - Small asks first: about a third of cards only ask for a share. Saying yes to a
     //    free favor makes people see themselves as supporters, which makes a later
     //    donation more likely (foot in the door).
@@ -178,10 +187,14 @@ object DonationPrompt {
 
         if (Math.random() >= CARD_CHANCE) return null
 
-        val kind = if (donatedAt > 0L || Math.random() < SHARE_CHANCE) CardKind.SHARE else CardKind.DONATE
+        val kind = if (!BuildConfig.SUPPORTS_DONATIONS || donatedAt > 0L || Math.random() < SHARE_CHANCE) {
+            CardKind.SHARE
+        } else {
+            CardKind.DONATE
+        }
         val res = context.resources
         val titles = res.getStringArray(if (kind == CardKind.DONATE) R.array.donate_card_titles else R.array.share_card_titles)
-        val bodies = res.getStringArray(if (kind == CardKind.DONATE) R.array.donate_card_bodies else R.array.share_card_bodies)
+        val bodies = res.getStringArray(if (kind == CardKind.DONATE) R.array.donate_card_bodies else shareCardBodies())
 
         // Skip the message seen last time so it always feels fresh.
         val lastKey = prefs.getString(KEY_CARD_LAST_MESSAGE, null)
@@ -198,14 +211,23 @@ object DonationPrompt {
 
     private var debugIndex = 0
 
+    // The usual share cards promise no ads, which is not true of the Play Store build.
+    private fun shareCardBodies() =
+        if (BuildConfig.SHOWS_ADS) R.array.share_card_bodies_ads else R.array.share_card_bodies
+
     /** Debug builds only. Steps through every card in order; pass 1 for the next one. */
     fun debugCard(context: Context, step: Int): Card {
         val res = context.resources
-        val cards = res.getStringArray(R.array.donate_card_titles)
-            .zip(res.getStringArray(R.array.donate_card_bodies))
-            .map { Card(CardKind.DONATE, it.first, it.second) } +
+        val donateCards = if (BuildConfig.SUPPORTS_DONATIONS) {
+            res.getStringArray(R.array.donate_card_titles)
+                .zip(res.getStringArray(R.array.donate_card_bodies))
+                .map { Card(CardKind.DONATE, it.first, it.second) }
+        } else {
+            emptyList()
+        }
+        val cards = donateCards +
             res.getStringArray(R.array.share_card_titles)
-                .zip(res.getStringArray(R.array.share_card_bodies))
+                .zip(res.getStringArray(shareCardBodies()))
                 .map { Card(CardKind.SHARE, it.first, it.second) }
         debugIndex = (debugIndex + step).mod(cards.size)
         return cards[debugIndex]
@@ -247,7 +269,10 @@ object DonationPrompt {
         try {
             val intent = Intent(Intent.ACTION_SEND).apply {
                 type = "text/plain"
-                putExtra(Intent.EXTRA_TEXT, context.getString(R.string.share_curbox_message))
+                putExtra(
+                    Intent.EXTRA_TEXT,
+                    context.getString(if (BuildConfig.SHOWS_ADS) R.string.share_curbox_message_ads else R.string.share_curbox_message)
+                )
             }
             context.startActivity(Intent.createChooser(intent, null))
         } catch (e: Exception) {

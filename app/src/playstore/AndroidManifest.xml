@@ -1,9 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The Play Store flavor ships offline, without the UI hider
-     and anti uninstall features. Their components are stripped from the merged
-     manifest here so this build never holds the device admin capability. -->
+<!-- The Play Store flavor ships without the UI hider and anti uninstall
+     features. Their components are stripped from the merged manifest here so
+     this build never holds the device admin capability. It is also the only
+     build that goes online, only to show ads. Google Play handles the
+     "Remove ads" purchase. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
+    <!-- Used only by the ad SDK and Google Play billing. Nothing else in Curbox sends data. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
     <!-- Play Store builds keep the per toggle Shizuku path for grayscale and never
          request the secure settings permission. -->
     <uses-permission
@@ -17,7 +23,7 @@
         tools:node="remove" />
 
     <application>
-        <!-- Anti uninstall relies on device admin, which Play Store builds drop. -->
+        <!-- Making Curbox the device owner relies on device admin, which Play Store builds drop. -->
         <receiver
             android:name=".receivers.AdminReceiver"
             tools:node="remove" />
@@ -26,5 +32,16 @@
         <service
             android:name=".services.NodePickerService"
             tools:node="remove" />
+
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="${admobAppId}" />
+        <!-- Keeps the ad SDK's startup and loading work off the main thread. -->
+        <meta-data
+            android:name="com.google.android.gms.ads.flag.OPTIMIZE_INITIALIZATION"
+            android:value="true" />
+        <meta-data
+            android:name="com.google.android.gms.ads.flag.OPTIMIZE_AD_LOADING"
+            android:value="true" />
     </application>
 </manifest>

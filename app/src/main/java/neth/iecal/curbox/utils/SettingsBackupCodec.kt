@@ -10,6 +10,7 @@ import neth.iecal.curbox.data.models.PomodoroState
 import neth.iecal.curbox.data.models.Settings
 import neth.iecal.curbox.data.models.SettingsChangeDelayConfig
 import neth.iecal.curbox.data.models.UiHiderConfig
+import neth.iecal.curbox.data.models.WaitClock
 import neth.iecal.curbox.data.models.upgradeLegacyAppGroupConfigs
 import neth.iecal.curbox.data.models.moveKeywordGroupsIntoAppGroups
 import neth.iecal.curbox.data.models.upgradeLegacyConfig
@@ -78,9 +79,10 @@ object SettingsBackupCodec {
         nextWebsiteRecheckTime = 0L,
         missedUsageGaps = emptyList(),
         serviceProtectionConfig = settings.serviceProtectionConfig.copy(appBlockerLastAliveMs = 0L),
-        // Device admin must be granted on this installation before protection can be enabled.
-        antiUninstallConfig2 = settings.antiUninstallConfig2.copy(isEnabled = false, unlockRequestedAtMs = 0L),
-        settingsChangeDelayConfig2 = settings.settingsChangeDelayConfig2.copy(pendingChanges = emptyList())
+        settingsChangeDelayConfig2 = settings.settingsChangeDelayConfig2.copy(pendingChanges = emptyList()),
+        waitClock = WaitClock(),
+        // The picture files stay on this phone and are not part of the backup.
+        mindfulMessageConfig = settings.mindfulMessageConfig.copy(pictures = emptyList())
         )
     }
 
@@ -138,6 +140,7 @@ object SettingsBackupCodec {
             require(config.allowedProceeds >= 0 && config.proceedsTimeWindowMn in 1..Long.MAX_VALUE / 60_000L)
             require(config.qrKeys.values.all { it == -1L || it > 0L })
             require(config.nfcKeys.values.all { it == -1L || it > 0L })
+            require(!config.isFriendUnlockRequirementEnabled || FriendUnlock.isKey(config.friendUnlockKey))
         }
         settings.blockedAppGroups.forEach {
             requireNotNull(it.blockingType)
@@ -162,9 +165,9 @@ object SettingsBackupCodec {
         settings.manualFocusGroups.forEach { requireNotNull(it.blockMode) }
         settings.autoDndGroups.forEach { schedule(it.timeConfig) }
         settings.grayscaleGroups.forEach { schedule(it.timeConfig) }
-        requireNotNull(settings.antiUninstallConfig2.mode)
         require(settings.settingsChangeDelayConfig2.delayMinutes in 0..SettingsChangeDelayConfig.MAX_DELAY_MINUTES)
         require(settings.mindfulMessageConfig.textSize.isFinite() && settings.mindfulMessageConfig.textSize > 0f)
+        require(settings.mindfulMessageConfig.pictureSize > 0)
         require(settings.reelCounterOverlayConfig.textSize.isFinite() && settings.reelCounterOverlayConfig.textSize > 0f)
         require(settings.mindfulMessageConfig.positionX.isFinite() && settings.mindfulMessageConfig.positionY.isFinite())
         require(settings.reelCounterOverlayConfig.positionX.isFinite() && settings.reelCounterOverlayConfig.positionY.isFinite())
